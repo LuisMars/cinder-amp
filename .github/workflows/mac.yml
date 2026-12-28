@@ -1,0 +1,10 @@
+name: mac
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --recursive https://github.com/DISTRHO/DPF dpf && cd dpf && git checkout b2db699be0a10fb06690313ac5e097bfb4fe5d66 && cp -R ../plugins . && make -C plugins/Cinder
+      - uses: actions/upload-artifact@v4
+        with: {name: Cinder-mac, path: dpf/bin}

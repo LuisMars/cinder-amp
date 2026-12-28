@@ -1,0 +1,10 @@
+*.so
+*.wasm
+*.zip
+__pycache__/
+node_modules/
+engine/presets.json
+engine/*.png
+render/out/
+render/plug/
+dpf/

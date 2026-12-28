@@ -1,0 +1,6 @@
+Mac (needs Xcode command line tools: xcode-select --install)
+  git clone --recursive https://github.com/DISTRHO/DPF dpf && cd dpf && git checkout b2db699be0a10fb06690313ac5e097bfb4fe5d66
+  cp -R ../plugins . && make -C plugins/Cinder
+The plugins appear in dpf/bin. Copy Cinder.vst3 to ~/Library/Audio/Plug-Ins/VST3
+Or push this folder to a GitHub repository: the included workflow builds the Mac version for you.
+The Mac build has not been tested.

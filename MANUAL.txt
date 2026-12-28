@@ -1,0 +1,53 @@
+CINDER MODULAR AMP 1.5.1
+
+WINDOWS (64-bit)
+  VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
+  CLAP: copy the file Cinder.clap to    C:\Program Files\Common Files\CLAP
+LINUX (64-bit)
+  VST3: copy Cinder.vst3 to ~/.vst3      CLAP: copy Cinder.clap to ~/.clap
+Then rescan plugins in your DAW. Install either format, not both.
+The files are not code-signed, so Windows or your antivirus may warn about them.
+
+USE
+  Put it on a guitar track recorded direct (DI), mono or stereo. It reads the left input.
+  Click any tube, network, tone stack, pedal, power amp or cab to swap it.
+  Click the label under a tube (12AX7, 6L6...) to change the valve type. Bias is reset for each output valve.
+  Stomp a pedal to switch it on or off. One drive pedal works at a time, plus the gate. Each keeps its own knobs.
+  "Bias and Sag" adds two knobs: low Bias is cold and tight, high is hot and round. High Sag is a softer supply.
+  Swedish chainsaw is an HM-2 style pedal. Boost tone turns both of its Color bands.
+  Room (with Record mix on) adds a short stereo room. 0 is dry.
+  Drag knobs up and down. Shift is fine control. Double-click returns to noon.
+  For a wide rhythm sound, record the part twice and pan the two tracks left and right.
+  "Load a cab file..." takes a WAV impulse response, any sample rate, first 85 ms used.
+  Mud cut (with Record mix on): 1.5 is the default. Raise it if low riffs boom, lower it if the guitar gets thin. 0 is raw.
+  Input trim: aim for DI peaks around -12 to -6 dBFS. 0 dBFS is treated as 4.4 V at the amp input.
+  Quality 2x saves CPU, 4x is the default, 8x is for final renders.
+
+NEW IN 1.5.1
+  Cinder Ultimate and Cinder Tar have an extra gain stage. Load the preset again to get it.
+
+NEW IN 1.5
+  Mud cut now starts at 1.5 instead of 5, which had thinned the sound out.
+  Cinder Ultimate and Cinder Tar retuned on real playing. New artwork.
+
+NEW IN 1.4
+  Much less aliasing: clipping edges are re-solved in up to 16 finer steps.
+  New interface with stompboxes and pickers that measure every option on your current amp.
+  Three Cinder amps: Ultimate (tight), Tar (doom), Flare (lead). The noise gate reaches much lower and closes more slowly.
+  The Gate knob has a new range, so check it in projects saved with an older version.
+
+NEW IN 1.3
+  A real Celestion V30 4x12. Most metal presets now use it, the Marshalls, the 5150 and the Sunn keep the 4x12 British.
+
+NEW IN 1.2
+  The power section is now a solved circuit: phase inverter, output valves, transformer, speaker, feedback, sag.
+  Valve types, Bias, Sag, Room, chainsaw pedal. Presets sound different from 1.1, and projects saved with 1.1 will too.
+
+CREDITS
+  Built with DPF, (C) 2012-2026 Filipe Coelho, ISC licence (text in LICENSES.txt).
+  CLAP headers (C) Alexandre Bique, MIT licence.
+  4x12 cab: Emerald Pack by Bastian Karschewski, Jester Dyne Productions, CC0.
+  4x12 Vintage 30: Brutal IR Pack 1.0 by Bastian Karschewski, Jester Dyne Productions, CC0, resampled and trimmed.
+  Font: Sofia Sans Semi Condensed, SIL Open Font License 1.1. Badge lettering in the artwork: UnifrakturCook, same licence.
+  Measuring riff, used by the pickers only: from Guitar-TECHS by Pedroza, Taheri, Abreu, Corey and Roman, CC BY 4.0, edited.
+  Amp names identify the circuits the presets are based on. Their makers have no part in this plugin.
