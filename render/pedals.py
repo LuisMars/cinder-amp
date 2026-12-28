@@ -1,30 +1,14 @@
 from kit import *
+from surf import *
 S=int(sys.argv[1]);L=sys.argv[2].split(',')
 # name, paint, roughness, lettering colour, knob spots
 P={'od':('Ember',(.018,.085,.045),.34,(.83,.80,.68),[(-1.0,1.35),(0,1.75),(1.0,1.35)]),'treble':('Spark',(.42,.20,.022),.38,(.03,.02,.02),[(0,1.45)]),'clean':('Bellows',(.55,.52,.45),.42,(.05,.03,.03),[(0,1.45)]),'saw':('Chainsaw',(.40,.40,.40),.36,(.10,.008,.012),[(-1.0,1.35),(0,1.75),(1.0,1.35)]),'gate':('Damper',(.022,.035,.062),.36,(.80,.80,.78),[(0,1.45)])}
-def paint(c,r,metal=0):
-    m=mat('paint',c,r,metal,coat=.35 if not metal else 0,cr=.22);n=m.node_tree;b=n.nodes['Principled BSDF'];co=coord(n,(1,1,1))
-    nz=node(n,'ShaderNodeTexNoise',Scale=3.2,Detail=9.,Roughness=.68);n.links.new(co,nz.inputs['Vector']);fi=node(n,'ShaderNodeTexNoise',Scale=26.,Detail=6.,Roughness=.7);n.links.new(co,fi.inputs['Vector'])
-    bv=node(n,'ShaderNodeBevel',Radius=.10);bv.samples=6;ge=n.nodes.new('ShaderNodeNewGeometry');dt=n.nodes.new('ShaderNodeVectorMath');dt.operation='DOT_PRODUCT';n.links.new(bv.outputs[0],dt.inputs[0]);n.links.new(ge.outputs['Normal'],dt.inputs[1])
-    def M(op,a,b_=None,c_=None):
-        k=n.nodes.new('ShaderNodeMath');k.operation=op
-        for i,q in enumerate((a,b_,c_)):
-            if q is None:continue
-            if isinstance(q,(int,float)):k.inputs[i].default_value=q
-            else:n.links.new(q,k.inputs[i])
-        return k.outputs[0]
-    edge=M('SUBTRACT',1,dt.outputs['Value']) # worn metal: paint lost on edges and in chips
-    chip=M('ADD',M('MULTIPLY',edge,5.0),M('MULTIPLY',nz.outputs[0],1.0));chip=M('ADD',chip,M('MULTIPLY',fi.outputs[0],.45));w=M('GREATER_THAN',chip,.965)
-    ao=node(n,'ShaderNodeAmbientOcclusion',Distance=.5);dirt=M('MULTIPLY',M('SUBTRACT',1.05,ao.outputs['AO']),M('MULTIPLY',nz.outputs[0],1.5)) # dark corners collect dirt
-    mx=node(n,'ShaderNodeMix',data_type='RGBA');mx.inputs[6].default_value=(*c,1);mx.inputs[7].default_value=(.52,.50,.47,1);n.links.new(w,mx.inputs[0]);md=node(n,'ShaderNodeMix',data_type='RGBA');n.links.new(mx.outputs[2],md.inputs[6]);md.inputs[7].default_value=(.03,.024,.018,1);md.clamp_factor=True;n.links.new(dirt,md.inputs[0]);n.links.new(md.outputs[2],b.inputs['Base Color'])
-    n.links.new(M('MAXIMUM',w,metal),b.inputs['Metallic']);rr=M('ADD',M('MULTIPLY',nz.outputs[0],.34),r-.17);n.links.new(rr,b.inputs['Roughness']);cw=M('MULTIPLY',M('SUBTRACT',1,w),.35 if not metal else 0);n.links.new(cw,b.inputs['Coat Weight']);bumpnode(n,b,M('SUBTRACT',M('MULTIPLY',fi.outputs[0],.10),M('MULTIPLY',w,.25)),.35,.02);return m
 for k in L:
     nm,c,r,lc,sp=P[k]
     for on in(0,1):
         s_=reset(4.2,6.3,104,0,0,S,world=.3)
         if on:r_=s_.render;r_.use_border=True;r_.border_min_x=.2;r_.border_max_x=.8;r_.border_min_y=.06;r_.border_max_y=.56
-        pc=box(-6,6,.0,.02,-8,8,mat('c',(.05,.05,.05),.4));pc.is_shadow_catcher=True;pt=paint(c,r,1 if k=='saw' else 0);nick=mat('n',(.70,.69,.66),.17,1)
-        n=nick.node_tree;b=n.nodes['Principled BSDF'];nz=node(n,'ShaderNodeTexNoise',Scale=9.,Detail=8.,Roughness=.7);mr=node(n,'ShaderNodeMapRange');mr.inputs[3].default_value=.06;mr.inputs[4].default_value=.40;n.links.new(coord(n,(1,1,1)),nz.inputs['Vector']);n.links.new(nz.outputs[0],mr.inputs[0]);n.links.new(mr.outputs[0],b.inputs['Roughness'])
+        pc=box(-6,6,.0,.02,-8,8,mat('c',(.05,.05,.05),.4));pc.is_shadow_catcher=True;sd=list(P).index(k)+1;pt=enamel('paint',c,sd,r,flake=.75 if k in('od','gate') else .45,wear=1.5 if k=='saw' else 1.1);nick=chrome('n',seed=sd,pit=1.)
         box(-1.75,1.75,-1.05,0,-2.75,2.75,pt,.22,8);box(-1.45,1.45,-1.10,-1.0,-.42,.42,pt,.045,3)
         for x in(-1,1):
             lathe([(.27,-.0),(.27,.28),(.2,.3),(.2,.05)],nick,axis='y',seg=48,at=(0,0,0)).matrix_world=__import__('mathutils').Matrix.Translation((x*1.72,-.55,1.55))@__import__('mathutils').Euler((0,0,math.radians(90*x))).to_matrix().to_4x4()

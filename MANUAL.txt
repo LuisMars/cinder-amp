@@ -1,4 +1,4 @@
-CINDER MODULAR AMP 1.5.1
+CINDER MODULAR AMP 1.6
 
 WINDOWS (64-bit)
   VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
@@ -21,7 +21,14 @@ USE
   "Load a cab file..." takes a WAV impulse response, any sample rate, first 85 ms used.
   Mud cut (with Record mix on): 1.5 is the default. Raise it if low riffs boom, lower it if the guitar gets thin. 0 is raw.
   Input trim: aim for DI peaks around -12 to -6 dBFS. 0 dBFS is treated as 4.4 V at the amp input.
-  Quality 2x saves CPU, 4x is the default, 8x is for final renders.
+  Quality 2x saves CPU, 4x is the default, 8x is for final renders. 2x is now close to what 4x was.
+  The Mark IIC+, Friedman and DSL are the heaviest amps. Use 2x if they crackle.
+
+NEW IN 1.6
+  Much less fizz. The metal amps were compared with 19 real high-gain amps through the same cab and corrected.
+  More accurate solver: lower error and less aliasing at the same quality setting.
+  New artwork with worn metal and paint.
+  Load the presets again to get the new sound. Projects saved with 1.5 will sound different.
 
 NEW IN 1.5.1
   Cinder Ultimate and Cinder Tar have an extra gain stage. Load the preset again to get it.

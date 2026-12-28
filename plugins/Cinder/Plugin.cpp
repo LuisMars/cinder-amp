@@ -72,7 +72,7 @@ protected:
  const char*getDescription()const override{return "Modular tube guitar amp, solved at component level";}
  const char*getMaker()const override{return "Cinder";}
  const char*getLicense()const override{return "Private build";}
- uint32_t getVersion()const override{return d_version(1,5,1);}
+ uint32_t getVersion()const override{return d_version(1,6,0);}
  int64_t getUniqueId()const override{return d_cconst('C','d','M','A');}
  void initParameter(uint32_t i,Parameter&p)override{p.hints=kParameterIsAutomatable;p.ranges.min=0;p.ranges.max=1;p.ranges.def=PRE[0].v[i];
   auto en=[&](int n,auto name){p.hints|=kParameterIsInteger;p.ranges.max=n-1;auto*q=new ParameterEnumerationValue[n];for(int k=0;k<n;k++){q[k].value=k;q[k].label=name(k);}p.enumValues.count=n;p.enumValues.restrictedMode=true;p.enumValues.values=q;};
@@ -95,7 +95,7 @@ protected:
   else if(i==pVb){p.name="Supply";p.symbol="supply";p.unit="V";p.ranges.min=200;p.ranges.max=420;}
   else if(i>=pVal&&i<pVal+8){p.name=String("Valve type ")+String(int(i-pVal+1));p.symbol=String("valve")+String(int(i-pVal+1));en(NV+1,[](int k){return k?TRIP[k-1].n:"Stock";});}
   else if(i==pPV){p.name="Output valves";p.symbol="outvalves";en(NW+1,[](int k){return k?PENP[k-1].n:"Stock";});}
-  else if(i==pTrim)sw("Bias and Sag knobs","trims");else if(i==pRoom){p.name="Room";p.symbol="room";p.ranges.max=10;}
+  else if(i==pTrim)sw("Bias and Sag knobs","trims");else if(i==pRoom){p.name="Room";p.symbol="room";p.ranges.max=10;}else if(i==pHf){p.name="Treble bleed";p.symbol="bleed";p.unit="pF";p.ranges.max=5000;}
   else{p.name=KNOB[i-pKnob];p.symbol=String("k")+String(int(i-pKnob));p.ranges.max=10;}}
  float getParameterValue(uint32_t i)const override{return v[i];}
  void setParameterValue(uint32_t i,float x)override{if(v[i]!=x){v[i]=x;dirty=true;}}
@@ -110,7 +110,7 @@ protected:
  void sampleRateChanged(double fs)override{setup(fs);}
  void activate()override{dirty=true;live=false;}
  // everything that changes the circuit's shape, and so needs a new bias point
- void signature(std::vector<int>&o){o.clear();for(int i=0;i<=pBoost;i++)o.push_back(int(v[i]+.5f));o.push_back(int(v[pQual]+.5f));o.push_back(int(v[pVb]));for(int i=0;i<=8;i++)o.push_back(int(v[pVal+i]+.5f));}
+ void signature(std::vector<int>&o){o.clear();for(int i=0;i<=pBoost;i++)o.push_back(int(v[i]+.5f));o.push_back(int(v[pQual]+.5f));o.push_back(int(v[pVb]));o.push_back(int(v[pHf]));for(int i=0;i<=8;i++)o.push_back(int(v[pVal+i]+.5f));}
  std::vector<int>ns;
  void rebuild(){int os=2<<int(v[pQual]+.5f);if(getSampleRate()>80e3&&os>2)os/=2;Build b;if(!b.make(v,cfg,os)){live=false;return;}std::memcpy(e.cbuf,cfg,sizeof(double)*b.n);if(!live||fade<0){e.init(getSampleRate());sig=ns;live=true;}else e.update();}
  void run(const float**in,float**out,uint32_t n)override{

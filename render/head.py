@@ -1,20 +1,21 @@
 from kit import *
+from surf import *
 import numpy as np
 # units: 22 wide = page width. Slices are cut from this one render.
 W=22;S=int(sys.argv[1]);PPU=float(sys.argv[2]);Hw,Hp=3.5,5.0;fr=.85;top=fr+Hp+.22+Hw+fr
 def head():
-    tol=mat('tolex',(.016,.0155,.016),.5,bump=tolex);pipe=mat('pipe',(.72,.60,.36),.35,.65);nick=mat('nick',(.68,.67,.65),.2,1,bump=tarnish);nickb=mat('nickb',(.62,.6,.56),.3,1,bump=brushed(1,30,.05));black=mat('bk',(.008,.008,.008),.6);steel=mat('st',(.33,.33,.34),.4,.9,bump=brushed(.5,8,.06));plate=mat('pl',(.26,.016,.028),.3,.85,coat=.3,cr=.3,bump=brushed(.18,45,.16))
+    tol=mat('tolex',(.016,.0155,.016),.5,bump=tolex);pipe=chrome('pipe',(.66,.52,.28),seed=7,pit=.5);nick=chrome('nick',seed=2,pit=1.1);nickb=chrome('nickb',(.62,.60,.56),seed=5,pit=.7);black=mat('bk',(.008,.008,.008),.6);steel=rawsteel('st',3);pl=plate('pl',(.26,.016,.028),4)
     b=box(-W/2+.05,W/2-.05,0,8,0,top,tol,.58,12);cut=box(-W/2+fr,W/2-fr,-1,6.6,fr,top-fr,None,.42,10);boolean(b,cut);apply(b)
     for p in b.data.polygons:p.use_smooth=True
     k=b.modifiers.new('w','WEIGHTED_NORMAL')
     tubec(rrect(-W/2+fr-.05,W/2-fr+.05,fr-.05,top-fr+.05,.44,-.03,16),.065,pipe,True)
     box(-W/2+fr-.1,W/2-fr+.1,6.4,6.6,fr-.1,top-fr+.1,black)
     # faceplate, slightly recessed, and the chassis deck behind the window
-    box(-W/2+fr+.03,W/2-fr-.03,.25,.4,fr+.03,fr+Hp,plate,.05,3)
+    box(-W/2+fr+.03,W/2-fr-.03,.25,.4,fr+.03,fr+Hp,pl,.05,3)
     zd=fr+Hp+.12;box(-W/2+fr,W/2-fr,.3,6.4,zd-.2,zd,steel,.04,3);box(-W/2+fr,W/2-fr,.2,.34,fr+Hp-.02,zd+.02,nickb,.03)
     for x in np.linspace(-9,9,9):lathe([(.16,0),(.16,.05),(.11,.09),(0,.09)],nick,at=(x,4.9,zd),seg=6)
     # vents in the rear wall: a dark perforated sheet
-    for i in range(23):box(-9.4+i*.82,-9.0+i*.82,6.3,6.42,zd+1.0,zd+2.4,mat('v%d'%i,(.10,.10,.10),.35,.8) if i==0 else bpy.data.materials['v0'],.12)
+    for i in range(23):box(-9.4+i*.82,-9.0+i*.82,6.3,6.42,zd+1.0,zd+2.4,rawsteel('v0',6,(.11,.11,.11),.6) if i==0 else bpy.data.materials['v0'],.12)
     # corners
     for sx in(-1,1):
         for z0,z1 in((-.02,1.25),(top-1.25,top+.02)):

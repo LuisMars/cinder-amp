@@ -1,0 +1,132 @@
+# Lab notes
+
+What was tried, what it did, and what was thrown away. Newest version first. The background is in [RESEARCH.md](RESEARCH.md).
+
+Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
+
+## Version 1.6
+
+### The fizz
+
+**Question:** what separates these amps from real ones, once cab and mix are the same?
+
+**Method:** two riffs through 19 NAM captures of real high-gain amps, then through the same Vintage 30 cab. That gives a crowd of real amps with an average and a spread for 12 frequency bands, note decay, noisiness and peak level. Every Cinder amp was placed against that crowd.
+
+**Finding:** nearly all of them had far too much energy above 4 kHz, up to 9 dB around 5 kHz and 14 dB around 8 kHz. They were also more noise-like between 1 and 5 kHz. The block letter 5150 was the closest, 2 to 3 dB too bright against its own capture. The SLO-100 was already inside the crowd.
+
+**Cause:** not enough treble loss after the last valve. The clipping was creating harmonics that a real amp would have shed.
+
+**Fix:** a treble bleed capacitor across the last plate load (`hf` in a preset, in pF), and new settings for the tone controls. Real amps lose treble in several places, so this one part stands in for all of them. It is a voicing, not a schematic value.
+
+**Check:** the settings were chosen on the chug and thrash riffs. The table uses groove and doom, which the search never saw. Distance is in standard deviations of the crowd, the rest in dB against its average.
+
+| Amp | Distance before | after | 5 kHz before | after | 8 kHz before | after |
+|---|---|---|---|---|---|---|
+| Cinder Ultimate | 1.60 | 0.62 | +5.4 | +0.1 | +7.5 | -0.3 |
+| Cinder Tar | 1.84 | 1.21 | +3.4 | +1.6 | +5.1 | +2.7 |
+| Cinder Flare | 1.92 | 0.69 | -0.9 | 0.0 | -0.4 | +1.0 |
+| Mesa Dual Rectifier | 1.54 | 1.02 | +3.3 | +0.8 | +6.2 | +2.9 |
+| Peavey 5150 | 1.49 | 1.18 | +3.3 | +1.0 | +5.1 | +1.5 |
+| Mesa Mark IIC+ | 2.53 | 1.49 | +7.8 | +1.9 | +12.9 | +3.2 |
+| Diezel VH4 | 1.56 | 0.99 | +1.9 | +1.3 | +2.7 | +2.2 |
+| ENGL Powerball | 2.44 | 1.61 | +6.1 | -0.3 | +8.2 | -0.5 |
+| Bogner Uberschall | 2.49 | 1.20 | +8.4 | +0.8 | +12.9 | +2.1 |
+| Bogner Ecstasy | 1.05 | 0.81 | +2.1 | +0.5 | +3.1 | +0.5 |
+| Friedman BE-100 | 1.41 | 0.45 | +5.6 | +0.5 | +9.1 | +1.3 |
+| Marshall JCM2000 DSL | 1.70 | 1.12 | +5.8 | -2.7 | +9.2 | -2.9 |
+| Soldano SLO-100 (unchanged) | 0.76 | 0.76 | +0.3 | +0.3 | +0.8 | +0.8 |
+
+The DSL looks slightly dark because it was matched to two captures of a real JCM2000, not to the crowd. The Tar is allowed to stay heavier in the lows. The clean and vintage amps, the JCM800, the Rockerverb and the Model T were left alone.
+
+### A more accurate solver
+
+**Question:** LiveSPICE steps through time with a second-order method. This engine used a first-order one. Does it matter?
+
+**Method:** render at 2x and 4x, compare with the same engine at 16x, through a cab. Lower is better, in dB.
+
+**First answer, wrong:** 3 to 6 dB better. A delay of about a third of a sample between the settings was hiding the rest. With that removed:
+
+| Amp | Old 2x | New 2x | Old 4x | New 4x |
+|---|---|---|---|---|
+| Cinder Ultimate | -25 | -48 | -31 | -55 |
+| Cinder Tar | -36 | -57 | -43 | -64 |
+| Cinder Flare | -33 | -48 | -40 | -53 |
+| Fender Tweed Deluxe 5E3 | -38 | -64 | -40 | -72 |
+| Fender Deluxe Reverb | -35 | -36 | -37 | -39 |
+| Fender Twin Reverb | -50 | -54 | -57 | -55 |
+| Vox AC30 Top Boost | -32 | -44 | -35 | -54 |
+| Marshall JTM45 | -45 | -53 | -56 | -57 |
+| Marshall 1959 Super Lead | -43 | -55 | -50 | -65 |
+| Marshall JCM800 2203 | -45 | -60 | -51 | -66 |
+| Soldano SLO-100 | -35 | -53 | -41 | -62 |
+| Mesa Dual Rectifier | -31 | -50 | -37 | -60 |
+| Peavey 5150 | -34 | -58 | -41 | -64 |
+| Mesa Mark IIC+ | -30 | -38 | -36 | -48 |
+| Diezel VH4 | -32 | -46 | -38 | -49 |
+| ENGL Powerball | -41 | -61 | -47 | -69 |
+| Bogner Uberschall | -36 | -47 | -40 | -56 |
+| Bogner Ecstasy | -37 | -53 | -43 | -59 |
+| Friedman BE-100 | -29 | -37 | -34 | -42 |
+| Marshall JCM2000 DSL | -32 | -40 | -37 | -45 |
+| Orange Rockerverb | -37 | -47 | -43 | -52 |
+| Sunn Model T | -50 | -68 | -57 | -74 |
+
+**What changed:**
+
+- Every capacitor and inductor uses a trapezoidal rule with slight damping (0.9 instead of 1), so hard clipping can't make it ring.
+- The averaging filter that fights aliasing dulled the top end a little. The final filter now undoes that.
+- The 808 pedal and the power amp got the same treatment.
+- Tighter convergence limits in the power amp. This fixed the AC30 and the Tweed, which had been stopping too early.
+
+The Deluxe Reverb gained least. The reason hasn't been found.
+
+### Aliasing
+
+Highest level of notes that shouldn't be there, 1237 Hz test tone at 4x: 5150 from -46 to about -73 dB, Ultimate from -47 to about -68 dB.
+
+One trap on the way: with its new treble bleed the Ultimate went *up* to -41 dB. The engine was switching between coarse and fine steps in a pattern that made its own tones. Refining earlier (when a plate moves 2.5 V instead of 5 V) removed them.
+
+### Tried and dropped
+
+| Idea | Result |
+|---|---|
+| Dempwolf triode model, three measured parameter sets | One set brought the 5150 0.7 dB closer to its capture. No real gain on the 6505+, JCM2000 or Mark IV |
+| Output transformer saturation | No benefit at any setting tried |
+| Solving the whole preamp twice per sample, so valves see each other's grid current without delay | No change at all |
+| 16 fine steps on the hardest edges | Same result as 8 with the new solver, and slower |
+
+### How close is the 5150?
+
+Share of a real block letter 5150 that remains unexplained after removing EQ differences, in dB. Lower is closer.
+
+| Amp | Left over |
+|---|---|
+| Cinder's 5150, stock knobs | -10.3 |
+| Real JCM2000 | -8.1 to -8.4 |
+| Real 6534+ | -4.4 |
+| Real 6505+ | -4.0 |
+
+With knobs and input level adjusted to suit that capture it reaches -12.7, on riffs used for the adjustment and on others. Two captures of the same real JCM2000 at different gain settings are also about 12.7 dB apart. Caveats: the capture had already been used while building the amp, its knob settings are unknown, and the riffs are short.
+
+### Artwork
+
+New procedural surfaces in `render/surf.py`, all at one scale so grain, scratches and chips match from part to part:
+
+- **Paint:** metal flake, orange peel, chips with a ring of primer around bare steel, hairline scratches, drip stains, wear that follows rounded edges
+- **Plated metal:** haze from hands, rust pits in clusters with a stained halo, scratches, brighter edges, grime in corners
+- **Faceplate:** brushed grain at three sizes, nicks, stains, rubbed edges
+- **Chassis and knobs:** rolled steel with rust creeping in from the corners, scuffed Bakelite
+
+First attempts that looked wrong: scratches as wide as cables, perfectly round chips, and edge wear as an even line.
+
+## Version 1.5.1
+
+The Ultimate had about 19 dB less gain than the 5150. An automatic search had been rewarded for note clarity, and had quietly traded gain for it. A fifth preamp valve fixed it. **Lesson:** a search improves what it is scored on and nothing else.
+
+## Earlier
+
+- **Mud cut** at 5 removed body along with mud. It now starts at 1.5.
+- **Test riffs** were once stitched together from single notes. Replacing them with a real double-tracked performance changed most decisions.
+- **Noise gate** reached only down to about -60 dB. It now goes much lower and closes more slowly.
+- **Power amp** began as a curve with filters, and became a solved circuit in 1.2.
+- **Feedback loop** could fail to settle and spike. Its solution is now kept between two bounds.

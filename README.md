@@ -1,52 +1,106 @@
 # Cinder
 
-A modular heavy metal guitar amp. Every stage can be swapped: input booster, preamp valves, tone stack, power amp and speaker cab. One circuit engine in C runs in two places:
+**A modular metal amp you can take apart.** Swap the valves, the networks between them, the tone stack, the power amp, the pedal and the cab, and hear what each one does. It runs in a browser and as a VST3 or CLAP plugin.
 
-- `web/`: the page, with the engine compiled to WebAssembly
-- `plugins/Cinder/`: the VST3 and CLAP plugin, built with [DPF](https://github.com/DISTRHO/DPF)
+![The Cinder amp](docs/images/amp.png)
 
-`MANUAL.txt` explains the controls and how to install the plugin.
+Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power amp. It works because nothing here is a preset curve: each valve, coupling capacitor and tone control is solved as part of the circuit, for every sample.
+
+## What's in it
+
+- **3 Cinder amps** built from the best parts of the others: *Ultimate* (tight, high gain), *Tar* (doom), *Flare* (lead)
+- **19 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall and Powerball
+- **Pedals:** 808 overdrive, treble booster, clean boost, HM-2 style chainsaw, noise gate
+- **Valve types** for every socket, with Bias and Sag
+- **Cabs:** two real 4x12 recordings, three approximations, or your own impulse response (plugin)
+- **Pickers that measure** what each part would do to your current amp, before you choose it
+
+![The pedals](docs/images/pedals.png)
+
+## Try it
+
+**In a browser**
+
+```
+cd web
+python3 -m http.server 8123
+```
+
+Open http://localhost:8123. Plug in a guitar and press *Start live input*, or listen to the built-in riffs.
+
+**In a DAW:** build the plugin (below), then copy `Cinder.vst3` or `Cinder.clap` to your plugin folder. [MANUAL.txt](MANUAL.txt) has the locations and explains every control.
+
+## How it works
+
+```
+guitar > gate > pedal > valve stages and networks > tone stack > phase inverter > output valves
+       > transformer > speaker load (with feedback to the inverter) > cab recording > mix
+```
+
+- **Valves** use Koren's equations plus grid current, solved with Newton's method.
+- **Networks and tone stacks** are solved as real resistors and capacitors.
+- **The power amp** is one coupled circuit, including the speaker's impedance, negative feedback and supply sag.
+- **Aliasing** is held down by re-solving fast edges in up to 8 finer steps, on top of 2x, 4x or 8x oversampling.
+
+One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to WebAssembly for the page and is converted to C++ for the plugin, so both sound the same.
+
+## How good is it?
+
+Measured against captures of real amps through the same cab:
+
+- **5150:** closer to a real block letter 5150 than any of the other real amps it was compared with, once EQ is set aside
+- **Ultimate:** within half a dB of the average of 19 real high-gain amps at 5 and 8 kHz, on riffs it wasn't tuned on
+- **Solver error at 4x:** between -39 and -74 dB depending on the amp
+
+There are no listening tests yet. Several presets use representative values where no full schematic is public. The [lab notes](docs/NOTES.md) list the method, the caveats and the ideas that failed.
+
+## Read more
+
+- [docs/RESEARCH.md](docs/RESEARCH.md): how high-gain amps work, how people simulate them, papers, other projects, open questions
+- [docs/NOTES.md](docs/NOTES.md): every experiment and its result
 
 ## Layout
 
 | Folder | What it holds |
 |---|---|
-| `engine/` | `engine.c` (circuit solver), `parts.js` (every part and preset), generators and tests |
-| `web/` | The page. Open it through a local server |
-| `plugins/Cinder/` | Plugin source. `Engine.hpp`, `Tables.h` and `Cabs.h` are generated, don't edit them |
-| `render/` | Blender scripts for the amp, cab, valve and pedal artwork |
-| `research/` | Measurement scripts kept for reference. They need amp captures that are not included |
-
-## Run the page
-
-    cd web && python3 -m http.server 8123
-
-Then open http://localhost:8123.
-
-## Change a part or preset
-
-Needs gcc, clang with the wasm32 target, Node, and Python with numpy, scipy and soundfile.
-
-    cd engine
-    bash mk.sh                                  # engine for the page and the tests
-    node -e 'const P=require("./parts.js");require("fs").writeFileSync("cabs.json",JSON.stringify(Object.fromEntries(P.PRESETS.map(p=>[p.name,p.cab]))))'
-    python3 cal.py                              # level match the presets
-    node gen_tables.js ../plugins/Cinder        # plugin tables
-    python3 gen_engine.py ../plugins/Cinder     # plugin engine and cabs
-    g++ -O2 -I../plugins/Cinder ../plugins/Cinder/test.cpp -o /tmp/tst && /tmp/tst vectors.txt
-
-The last line compares the plugin's circuit tables with the page's. It should report 0 differences.
+| `engine/` | The circuit solver, every part and preset, generators and tests |
+| `web/` | The page |
+| `plugins/Cinder/` | Plugin source. `Engine.hpp`, `Tables.h`, `Cabs.h` and `Images.h` are generated, don't edit them |
+| `render/` | Blender scripts for the artwork. `surf.py` holds the procedural metal and paint |
+| `research/` | Measurement scripts. Many need amp captures that are not included |
+| `docs/` | Research and lab notes |
 
 ## Build the plugin
 
-    git clone --recursive https://github.com/DISTRHO/DPF dpf
-    git -C dpf checkout b2db699be0a10fb06690313ac5e097bfb4fe5d66
-    cp -R plugins/Cinder dpf/plugins/ 2>/dev/null || (mkdir -p dpf/plugins && cp -R plugins/Cinder dpf/plugins/)
-    make -C dpf/plugins/Cinder
+```
+git clone --recursive https://github.com/DISTRHO/DPF dpf
+git -C dpf checkout b2db699be0a10fb06690313ac5e097bfb4fe5d66
+mkdir -p dpf/plugins && cp -R plugins/Cinder dpf/plugins/
+make -C dpf/plugins/Cinder
+```
 
-The plugins appear in `dpf/bin`. `BUILD.txt` covers the Mac. The `mac` workflow builds it on GitHub, started by hand from the Actions tab.
+The plugins appear in `dpf/bin`. For the Mac, see [BUILD.txt](BUILD.txt) or start the `mac` workflow from the Actions tab.
 
-Status: the Linux build passes pluginval at level 10. The Windows build has never been run, and the Mac build has never been tried.
+| System | Status |
+|---|---|
+| Linux | Built, passes pluginval at level 10 |
+| Windows | Cross-compiled, never run |
+| Mac | Never tried |
+
+## Change a part or preset
+
+Edit `engine/parts.js`. You need gcc, clang with the wasm32 target, Node, and Python with numpy, scipy and soundfile.
+
+```
+cd engine
+bash mk.sh                                  # engine for the page and the tests
+python3 cal.py                              # match the loudness of the presets
+node gen_tables.js ../plugins/Cinder        # plugin tables
+python3 gen_engine.py ../plugins/Cinder     # plugin engine and cabs
+g++ -O2 -I../plugins/Cinder ../plugins/Cinder/test.cpp -o /tmp/tst && /tmp/tst vectors.txt
+```
+
+The last line checks that the plugin and the page build the same circuits. It should report 0 differences.
 
 ## Licences
 

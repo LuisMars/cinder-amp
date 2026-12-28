@@ -3,7 +3,7 @@
 #include "Tables.h"
 #include <algorithm>
 #include <cmath>
-enum{pTube=0,pNet=8,pStack=15,pPos,pFollow,pMaster,pPower,pEQ,pBoost,pGate,pCab,pMix,pIn,pOut,pQual,pVb,pMud,pKnob,pVal=pKnob+NK,pPV=pVal+8,pTrim,pRoom,pCount};
+enum{pTube=0,pNet=8,pStack=15,pPos,pFollow,pMaster,pPower,pEQ,pBoost,pGate,pCab,pMix,pIn,pOut,pQual,pVb,pMud,pKnob,pVal=pKnob+NK,pPV=pVal+8,pTrim,pRoom,pHf,pCount};
 struct Build{
  double*c;int n;const float*v;
  int iv(int i)const{return int(v[i]+.5f);} double K(int k)const{return v[pKnob+k]/10.;} static double aud(double x){return (std::pow(10.,2*x)-1)/99;}
@@ -24,7 +24,7 @@ struct Build{
  void put(){c[n++]=ne;for(int i=0;i<ne;i++)for(int j=0;j<4;j++)c[n++]=e[i][j];}
  void grid(){R(cur,2,10);C(2,0,cg);put();}
  int type(int i){int q=iv(pVal+i);return q?q-1:TUBEP[iv(pTube+i)-1].type;}
- void tube(const TubeP&t,double vb,int ty){double q[7]={t.rk,t.ck,t.rp,t.cp,vb,0,double(ty)};for(double x:q)c[n++]=x;}
+ void tube(const TubeP&t,double vb,int ty,double hf=0){double q[7]={t.rk,t.ck,t.rp,t.cp+hf*1e-12,vb,0,double(ty)};for(double x:q)c[n++]=x;}
  void follow(const TubeP&t){double q[7]={100e3,0,100,0,v[pVb],1,0};for(double x:q)c[n++]=x;ne=0;R(1,2,t.rp*62e3/(t.rp+62e3));C(2,0,15e-12);put();}
  bool make(const float*vals,double*cfg,int os){v=vals;c=cfg;resolve();if(!na)return false;const StackP&st=STACKP[iv(pStack)];const PowP&w=POWP[iv(pPower)];int bo=iv(pBoost);
   std::fill(c,c+64,0.);const int kn=w.kn;const bool tr=iv(pTrim),sh=w.sf>0;double deep=kn&2?K(K_Resonance):kn&4?K(K_Deep):kn&8?K(K_Depth_punch):0;
@@ -33,7 +33,7 @@ struct Build{
   if(w.v>=0){const double q[25]={w.pi,w.pt,double(iv(pPV)?iv(pPV)-1:w.v),w.per,w.B,w.id*(tr?.4+1.2*K(K_Bias):1),w.Rt,w.Rk,w.R1,w.R2,w.Cc,w.Ra,w.Z,w.W,w.nf,w.Rf,(kn&1)&&!sh?K(K_Presence):-1,w.cb,kn&16?K(K_Cut):-1,w.rs,deep*deep,w.sag,tr?K(K_Sag):.5,w.Rg,w.sp};std::copy(q,q+25,c+24);}
   n=64;int ns=0;bool fo=iv(pFollow);
   for(int j=0;j<na;j++){int i=act[j];const TubeP&t=TUBEP[iv(pTube+i)-1];const int ty=type(i);cg=120e-12*(.2+.8*TMU[ty]);if(!j){tube(t,v[pVb]*.93,ty);ns++;ne=0;R(1,3,34e3);R(3,0,1e6);cur=3;grid();}
-   else{bool here=i==at&&st.kind;if(here&&fo&&st.kind==1){follow(TUBEP[iv(pTube+act[j-1])-1]);ns++;}tube(t,v[pVb],ty);ns++;const NetP&q=NETP[iv(pNet+i-1)];net(q.e,q.c,here?&st:nullptr);grid();}}
+   else{bool here=i==at&&st.kind;if(here&&fo&&st.kind==1){follow(TUBEP[iv(pTube+act[j-1])-1]);ns++;}tube(t,v[pVb],ty,j==na-1?double(v[pHf]):0);ns++;const NetP&q=NETP[iv(pNet+i-1)];net(q.e,q.c,here?&st:nullptr);grid();}}
   if(fo&&at<0){follow(TUBEP[iv(pTube+act[na-1])-1]);ns++;}
   const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;return true;}
  // which knobs do anything in this build, in panel order
