@@ -1,0 +1,20 @@
+--- engine.c
++++ engine.c
+@@ -106,7 +106,7 @@
+ static void powerset(int keep){const double*c=cfgbuf()+24;X.pi=(int)c[0];X.t=TB+(int)c[1];X.v=PT+(int)c[2];X.n=c[3];X.B0=c[4];X.Rt=c[6];X.Rk=c[7];X.R1=c[8];X.R2=c[9];X.Cc=c[10];X.nr=sqrt(c[11]/c[12]);X.vo=sqrt(2*c[13]*c[12]);
+  X.Rn=c[14];double pr=c[16]<0?0:c[16];X.Ra=c[15]*(1-pr)+30;X.Rb=c[15]*pr+30;X.Cp=c[16]<0?1e-15:.1e-6;X.cb=c[17]>0;X.Rr=c[19]*c[20]+1;X.Cr=c[19]>0?4.7e-9:1;X.Rsup=c[21]*(.15+1.7*c[22]);X.Rg=c[23];X.Rs=5600/X.n;X.Bpi=25;
+  X.Gcut=c[18]<0?0:250e3*(1-c[18])*(1-c[18])+300;
+- double Z=c[12];X.Re=.8*Z;X.Le=.06e-3*Z;double w0=6.2832*c[24];X.Gt=1/(5.5*Z);X.Ct=2.6/(5.5*Z)/w0;X.Lt=1/(w0*w0*X.Ct);X.Lp=c[11]/(6.2832*14);X.Csh=1/(6.2832*28e3*c[11]);
++ double Z=c[12];const double*zz=c+26;X.Re=.8*Z*zz[0];X.Le=.06e-3*Z*zz[1];double w0=6.2832*c[24];X.Gt=1/(5.5*Z*zz[2]);X.Ct=2.6*zz[3]/(5.5*Z*zz[2])/w0;X.Lt=1/(w0*w0*X.Ct);X.Lp=c[11]/(6.2832*14*zz[4]);X.Csh=1/(6.2832*28e3*c[11]*zz[5]);
+  // idle point: a fraction of the valve's rated plate dissipation, as a tech would set it
+  double I=c[5]*X.v->pmax/X.B0*X.n,lo=-120,hi=0,ip,g,s;for(int i=0;i<40;i++){double m=(lo+hi)/2;pent(X.v,X.n,m,X.B0-10,X.B0,&ip,&g,&s);if(ip>I)hi=m;else lo=m;}pent(X.v,X.n,lo,X.B0-10,X.B0,&ip,&g,&s);
+  if(X.cb){X.bias=0;X.Rko=-lo/(2*(ip+s));}else X.bias=lo;
+@@ -208,7 +208,7 @@
+  w=sfilt(w,z+2,220*1e-9*(1000+Rh),220*1e-9*Rh);w=sfilt(w,z+3,220*1e-9*Rlo,220*1e-9*(Rlo+1000));return w*bl;}
+ static double pfine(double v){double V0=X.V;static __typeof__(X) Y;Y=X;double y=power(v,DT),J=fabs(X.V-V0),o;if(J<25){double B1=py_/6+y/3;o=b2_+.5*(py_+y)-B1;b2_=B1;py_=y;pv_=v;return o;}
+  X=Y;int m=J<120?4:8;for(int i=0;i<11;i++)X.s[i]=X.u[i]+(X.s[i]-X.u[i])/m;double a=0,B1=0,q=py_;for(int i=1;i<=m;i++){y=power(pv_+(v-pv_)*i/m,DT/m);a+=.5*(q+y);B1+=(i-1)*.5*(q+y)+q/6+y/3;q=y;}for(int i=0;i<11;i++)X.s[i]=X.u[i]+(X.s[i]-X.u[i])*m;py_=y;pv_=v;a/=m;B1/=m*m;o=b2_+a-B1;b2_=B1;return o;}
+-static inline double core(double v){double w=fine(boost(v))-c0;int i=0;for(;i<nf0;i++)w=qf(F+i,w);
++static inline double core(double v){double w=cfgbuf()[22]>0?v*cfgbuf()[22]:fine(boost(v))-c0;int i=0;for(;i<nf0;i++)w=qf(F+i,w);
+  if(pw==3)w=pfine(w);else if(pw){double a=w*clip+asym;w=pw==2?a/sqrt(sqrt(1+a*a*a*a)):th(a);}else w*=clip;for(;i<nf1;i++)w=qf(F+i,w);return w*og;}
+ // probe>=0 writes that stage's plate voltage instead (CF: cathode)
+ EXPORT(process) void process(float*x,int n,int probe){int L=TAPS*OS;

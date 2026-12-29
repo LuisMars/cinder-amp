@@ -9,7 +9,7 @@ Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power am
 ## What's in it
 
 - **3 Cinder amps** built from the best parts of the others: *Ultimate* (tight, high gain), *Tar* (doom), *Flare* (lead)
-- **19 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall and Powerball, plus a boosted 5150 matched to a real one
+- **20 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall, Powerball and JVM410H, plus a boosted 5150 matched to a real one
 - **Pedals:** 808 overdrive, treble booster, clean boost, HM-2 style chainsaw, noise gate
 - **Valve types** for every socket, with Bias and Sag
 - **Cabs:** six real 4x12 recordings, three approximations, or your own impulse response. Blend two microphones and flip the phase
@@ -65,13 +65,28 @@ One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to W
 
 ## How good is it?
 
-Measured against captures of real amps through the same cab:
+**Against a physical amp with known knob settings.** The [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) has the dry guitar, the preamp output and the speaker output of a real amp at 36 settings. The JVM410H preset was matched to some of them, then tested on others:
 
-- **5150:** closer to a real block letter 5150 than any of the other real amps it was compared with, once EQ is set aside
-- **Ultimate:** within half a dB of the average of 19 real high-gain amps at 5 and 8 kHz, on riffs it wasn't tuned on
-- **Solver error at 4x:** between -39 and -74 dB depending on the amp
+| Part | Result on material not used for matching |
+|---|---|
+| Tone, whole amp, 8 unseen tone settings | within 0.25 to 0.8 dB |
+| Tone controls alone, straight from the drawing | 0.9 dB, or 0.7 dB with measured pot curves |
+| Power amp alone, waveform error | about -28 dB |
+| Whole amp, waveform error | -6 to -13 dB, 0.14 on average |
 
-There are no listening tests yet. Several presets use representative values where no full schematic is public. The [lab notes](docs/NOTES.md) list the method, the caveats and the ideas that failed.
+The best published neural model of the same amp reaches 0.023 on that last test, so a trained network still copies the exact waveform better. This is a circuit you can open and change.
+
+**Against captures.** The boosted 5150 was scored against a capture of a real one on two riffs it was not tuned on, next to captures of five other real amps:
+
+| Distance from the real 5150 | Cinder | Best of five other real amps |
+|---|---|---|
+| Tone | 0.40 dB | 1.74 dB |
+| Phase | 15 degrees | 18 degrees |
+| Spectrogram, short windows | 3.5 dB | 4.1 dB |
+| Pick attack | 0.5 dB | 0.9 dB |
+| Roughness inside notes | 0.3 dB | 0.6 dB |
+
+There are no listening tests yet. Several other presets use representative values where no full schematic is public. The [lab notes](docs/NOTES.md) list the method, the caveats and the ideas that failed.
 
 ## Read more
 
@@ -129,6 +144,7 @@ Third-party material in this repository:
 |---|---|---|
 | `web/di_chug.wav`, `di_doom.wav`, `di_groove.wav`, `di_thrash.wav` | [Automated-GuitarAmpModelling](https://github.com/GuitarML/Automated-GuitarAmpModelling), cut, aligned and double-tracked | GPL v3, text in `licences/GPL-3.0.txt` |
 | `web/ref_5150.wav` | The chug riff through a Helga B capture from [NAM_models](https://github.com/pelennor2170/NAM_models) | GPL v3, same text |
+| `web/di_jvm.wav`, `ref_jvm.wav` | [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) by Miklánek, Wright, Välimäki and Schimmel, cut and resampled | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `web/di_chords.wav`, `di_rhythm.wav`, `di_lead.wav`, `render/measuring_riff.wav` | [Guitar-TECHS](https://zenodo.org/records/14963133) by Pedroza, Taheri, Abreu, Corey and Roman, edited | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `web/c412.wav`, `v30.wav`, `v30b.wav`, `v30p.wav`, `dv77.wav`, `e606.wav` | Emerald Pack and Brutal IR Pack by Bastian Karschewski, [Jester Dyne Productions](https://jester-dyne-productions.com), resampled and trimmed | CC0 |
 | `render/fonts/`, `plugins/Cinder/Font.h` | Sofia Sans Semi Condensed, UnifrakturCook | SIL OFL 1.1, text in `LICENSES.txt` |

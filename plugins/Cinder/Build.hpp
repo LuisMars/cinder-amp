@@ -7,6 +7,8 @@ enum{pTube=0,pNet=8,pStack=15,pPos,pFollow,pMaster,pPower,pEQ,pBoost,pGate,pCab,
 struct Build{
  double*c;int n;const float*v;
  int iv(int i)const{return int(v[i]+.5f);} double K(int k)const{return v[pKnob+k]/10.;} static double aud(double x){return (std::pow(10.,2*x)-1)/99;}
+ // pot curves measured on a real amp, see bend() and bassPot() in parts.js
+ static double bend(double a,double x){return .5+.5*std::tanh(a*(2*x-1))/std::tanh(a);} static double bassPot(double x){return (std::exp(3.7*x)-1)/(std::exp(3.7)-1);}
  int act[8],na,at;
  void resolve(){na=0;for(int i=0;i<8;i++)if(iv(pTube+i))act[na++]=i;at=-1;int p=iv(pPos);if(p>0)for(int j=1;j<na;j++)if(act[j]>=p){at=act[j];break;}}
  double cg;double e[64][4];int ne,cur,nx,top;
@@ -17,8 +19,8 @@ struct Build{
   else if(q.t==4){int x=nx++;R(cur,x,q.a);C(x,0,q.b);}else{int x=nx++;double g=aud(K(q.k));top=cur;R(cur,x,q.a*(1-g));R(x,0,q.a*g);C(cur,x,q.b);cur=x;}}}
  void net(const El*l,int cnt,const StackP*s){ne=0;nx=3;cur=1;top=0;if(s&&s->kind==1){els(s->pre,s->c,false,true);
    double c1=s->v[0],c2=s->v[1],c3=s->v[2],rt=s->v[3],rb=s->v[4],rm=s->v[5],rs=s->v[6];int a=nx++,w=nx++,d=nx++,S=nx++,ee=nx++,f=nx++;
-   double t=(rt!=250e3||rb!=250e3)?K(K_Treble):aud(K(K_Treble)),b=aud(K(K_Bass)),m=s->fix?0:K(K_Mid);
-   C(cur,a,c1);R(cur,S,rs);R(a,w,rt*(1-t));R(w,d,rt*t);C(S,d,c2);R(d,ee,rb*b);if(s->fix){C(S,ee,c3);R(ee,0,rm);}else{R(ee,f,rm*(1-m));R(f,0,rm*m);C(S,f,c3);}cur=w;els(l,cnt,true,false);}
+   double t=(rt!=250e3||rb!=250e3)?bend(1.05,K(K_Treble)):aud(K(K_Treble)),b=bassPot(K(K_Bass)),m=s->fix?0:bend(1.27,K(K_Mid));
+   C(cur,a,c1);R(cur,S,rs);R(a,w,rt*(1-t));R(w,d,rt*t);C(S,d,c2);R(d,ee,rb*b);if(s->fix){C(S,ee,c3);R(ee,0,rm);}else{R(ee,f,rm*(1-m));R(f,0,rm*m);C(S,f,c3);}cur=w;if(s->cc>0){int x=nx++;C(cur,x,s->cc);cur=x;}els(l,cnt,true,false);}
   else els(l,cnt,false,false);
   if(s&&s->kind==2){int T=nx++,B=nx++;double t=K(K_Tone);C(top?top:1,T,500e-12);R(T,cur,1e6*(1-t));R(cur,B,1e6*t);C(B,0,4.7e-9);}}
  void put(){c[n++]=ne;for(int i=0;i<ne;i++)for(int j=0;j<4;j++)c[n++]=e[i][j];}
@@ -30,7 +32,7 @@ struct Build{
   std::fill(c,c+64,0.);const int kn=w.kn;const bool tr=iv(pTrim),sh=w.sf>0;double deep=kn&2?K(K_Resonance):kn&4?K(K_Deep):kn&8?K(K_Depth_punch):0;
   c[0]=os;c[2]=w.v<0?0:3;c[3]=40;c[5]=sh?w.sd*K(K_Presence):0;c[6]=sh?w.sf:3000;c[16]=1;
   if(iv(pEQ))for(int i=0;i<5;i++)c[11+i]=(K(K_80_Hz+i)-.5)*24;c[17]=BTYPE[bo];c[18]=aud(K(K_Boost_drive));c[19]=K(K_Boost_tone);c[20]=BTYPE[bo]==3?K(K_Boost_level):std::pow(K(K_Boost_level),1.5);c[21]=iv(pGate)?std::pow(10.,(-84+44*K(K_Gate))/20):0;
-  if(w.v>=0){const double q[25]={w.pi,w.pt,double(iv(pPV)?iv(pPV)-1:w.v),w.per,w.B,w.id*(tr?.4+1.2*K(K_Bias):1),w.Rt,w.Rk,w.R1,w.R2,w.Cc,w.Ra,w.Z,w.W,w.nf,w.Rf,(kn&1)&&!sh?K(K_Presence):-1,w.cb,kn&16?K(K_Cut):-1,w.rs,deep*deep,w.sag,tr?K(K_Sag):.5,w.Rg,w.sp};std::copy(q,q+25,c+24);}
+  if(w.v>=0){const double q[25]={w.pi,w.pt,double(iv(pPV)?iv(pPV)-1:w.v),w.per,w.B,w.id*(tr?.4+1.2*K(K_Bias):1),w.Rt,w.Rk,w.R1,w.R2,w.Cc,w.Ra,w.Z,w.W,w.nf,w.Rf,(kn&1)&&!sh?K(K_Presence):-1,w.cb,kn&16?K(K_Cut):-1,w.rs,aud(deep),w.sag,tr?K(K_Sag):.5,w.Rg,w.sp};std::copy(q,q+25,c+24);}
   n=64;int ns=0;bool fo=iv(pFollow);
   for(int j=0;j<na;j++){int i=act[j];const TubeP&t=TUBEP[iv(pTube+i)-1];const int ty=type(i);cg=120e-12*(.2+.8*TMU[ty]);if(!j){tube(t,v[pVb]*.93,ty);ns++;ne=0;R(1,3,34e3);R(3,0,1e6);cur=3;grid();}
    else{bool here=i==at&&st.kind;if(here&&fo&&st.kind==1){follow(TUBEP[iv(pTube+act[j-1])-1]);ns++;}tube(t,v[pVb],ty,j==na-1?double(v[pHf]):0);ns++;const NetP&q=NETP[iv(pNet+i-1)];net(q.e,q.c,here?&st:nullptr);grid();}}

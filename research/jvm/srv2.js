@@ -1,0 +1,1 @@
+const P=require('../engine/parts.js');require('readline').createInterface({input:process.stdin}).on('line',l=>{const q=JSON.parse(l);for(const[k,v]of Object.entries(q.T))P.TUBES[k]=['','',...v];for(const[k,v]of Object.entries(q.N))P.NETS[k]=['','',v];for(const[k,v]of Object.entries(q.S||{}))P.STACKS[k]=['','',v];console.log(JSON.stringify(P.compile(q.b,q.os||2)))});

@@ -1,0 +1,1 @@
+const P=require('../engine/parts.js');require('readline').createInterface({input:process.stdin}).on('line',l=>{const q=JSON.parse(l),b0=P.PRESETS.find(p=>p.name==q.n),b={...b0,...(q.b||{}),knobs:{...b0.knobs,...q.k}};console.log(JSON.stringify(P.compile(b,q.os||4)))});

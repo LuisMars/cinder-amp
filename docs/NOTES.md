@@ -4,6 +4,56 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## Version 1.8
+
+The question: can this be tested against a real amp whose knob settings are known, and with more than frequency balance?
+
+### The recordings
+
+The [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) (CC BY 4.0) has 36 settings of a real amp's OD1 channel. Each has the dry input, the preamp output and the speaker output into a reactive load. Eight settings are kept apart for testing. Nothing below was fitted on those eight. The last 90 seconds of playing were also kept back from the tone stack and preamp fits. The power amp fit and the preset's Resonance knob did use short clips from that section at the middle setting, and were checked on other clips.
+
+### Tests that hear more than frequency
+
+`research/score.py` compares two recordings in eleven ways, after matching loudness and delay. To check that the tests work, one fault at a time was planted in a real recording:
+
+| Planted fault | Tone, dB | Waveform, dB | Phase, degrees | Spectrogram short / long, dB | Attack, dB | Roughness, dB | Peaks, dB |
+|---|---|---|---|---|---|---|---|
+| Phase only | **0.00** | -2.8 | 40 | 3.4 / 0.4 | 1.2 | 0.3 | 1.5 |
+| Echo-like smear | 0.08 | -8.8 | 19 | 1.5 / 0.5 | 1.2 | 1.4 | 0.2 |
+| Squashed dynamics | 0.33 | -20.3 | 0.1 | 0.8 / 0.6 | 2.0 | 0.1 | 0.0 |
+| Fizz at -20 dB | 0.84 | -15.9 | 0.1 | 2.3 / 1.9 | 0.3 | 1.7 | 1.2 |
+| Harder clipping | 1.21 | -11.8 | 2.9 | 2.2 / 1.7 | 1.3 | 0.3 | 5.0 |
+
+A frequency test alone cannot see a phase fault at all.
+
+### Tone controls
+
+At a fixed gain, two takes with different tone settings divide out to the tone stack alone. The schematic Marshall stack, untouched, was within 0.2 to 0.6 dB on most settings. The largest misses were Bass at 0 and 2.
+
+**Cause:** ideal pots. The Treble and Mid pots measured S shaped, and Bass reached 13% at half travel instead of 9%. With those curves, the error on the eight unseen settings fell from 0.91 to 0.70 dB (1.27 for the generic Marshall values used before). Every amp now uses these curves, and the preset knobs were turned to keep each preset's sound. They come from one amp, so other brands may differ.
+
+### Power amp
+
+The real preamp signal went into the solved power amp, and its output was compared with the real speaker output. After fitting nine values of the feedback, transformer and load, plus the roll-off and delay of the recording chain, the waveform error was -28 dB, also on playing and gain settings that were not fitted. The power amp was running almost clean here, so this says little about how it distorts.
+
+### Preamp
+
+A four-valve and a three-valve circuit were fitted by search. Four valves matched clearly better. The two best searches ended on nearly the same values. Letting the constants of the valve model move as well did not help (0.664 against 0.656), so the valve model is not the weak point.
+
+The first round ended with 5 M resistors. Those fit well but no amp has them, so the search was repeated inside sensible limits, then rounded to standard values. The gain pot measured 20% at half travel, so the real amp's Gain 5 is 6.6 here.
+
+**Finished preset, guitar to speaker, 8 unseen settings:** tone 0.25 to 0.8 dB, phase 3 to 14 degrees, waveform -6 to -13 dB. The best published neural model of this amp reaches 0.023 (-16 dB) on its unseen settings, this one 0.14 (-8.5 dB).
+
+### Touch
+
+`research/jvm/feel.py` plays the same riff at seven strengths. Over 36 dB, the level of the 5150 follows its capture within 1 dB. Its harmonics are within the spread of eight real amps. The VH4 and the BE-100 are the furthest from that group.
+
+### Still open
+
+- The scores with captures compare amps whose knob settings are unknown.
+- A pack of 101 captures of a Peavey 6505 with every knob setting in the file name exists on TONE3000. It would allow the same work on the 5150.
+- Nobody has compared this blind with a real amp.
+
 ## Version 1.7
 
 The question for this version: what would stop a working metal producer from using it on a record?
