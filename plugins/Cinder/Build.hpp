@@ -3,7 +3,7 @@
 #include "Tables.h"
 #include <algorithm>
 #include <cmath>
-enum{pTube=0,pNet=8,pStack=15,pPos,pFollow,pMaster,pPower,pEQ,pBoost,pGate,pCab,pMix,pIn,pOut,pQual,pVb,pMud,pKnob,pVal=pKnob+NK,pPV=pVal+8,pTrim,pRoom,pHf,pCount};
+enum{pTube=0,pNet=8,pStack=15,pPos,pFollow,pMaster,pPower,pEQ,pBoost,pGate,pCab,pMix,pIn,pOut,pQual,pVb,pMud,pKnob,pVal=pKnob+NK,pPV=pVal+8,pTrim,pRoom,pHf,pMicB,pBlend,pPhase,pLoCut,pHiCut,pChug,pDbu,pCount,pInPk=pCount,pOutPk,pGR,pAll};
 struct Build{
  double*c;int n;const float*v;
  int iv(int i)const{return int(v[i]+.5f);} double K(int k)const{return v[pKnob+k]/10.;} static double aud(double x){return (std::pow(10.,2*x)-1)/99;}

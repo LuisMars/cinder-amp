@@ -1,4 +1,4 @@
-CINDER MODULAR AMP 1.6
+CINDER MODULAR AMP 1.7
 
 WINDOWS (64-bit)
   VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
@@ -19,10 +19,24 @@ USE
   Drag knobs up and down. Shift is fine control. Double-click returns to noon.
   For a wide rhythm sound, record the part twice and pan the two tracks left and right.
   "Load a cab file..." takes a WAV impulse response, any sample rate, first 85 ms used.
+  Cab tab: pick a first and a second microphone, blend them, flip the phase of the second. Low cut and High cut follow.
+  Chug control (with Record mix on) ducks the low mids, 120 to 300 Hz, only when a palm mute hits hard. 6 is the default.
+  To use your own cab files in both slots, set each slot to "Your own cab" and load a file.
   Mud cut (with Record mix on): 1.5 is the default. Raise it if low riffs boom, lower it if the guitar gets thin. 0 is raw.
-  Input trim: aim for DI peaks around -12 to -6 dBFS. 0 dBFS is treated as 4.4 V at the amp input.
+  Interface level: type in the maximum input level of your interface's guitar input, in dBu. It is in its manual. This
+  gives the amp the voltage your guitar really makes. If you do not know it, leave it at 12.
+  Input trim: aim for DI peaks around -12 to -6 dBFS. With Interface level at 12, 0 dBFS is 4.4 V at the amp input.
   Quality 2x saves CPU, 4x is the default, 8x is for final renders. 2x is now close to what 4x was.
   The Mark IIC+, Friedman and DSL are the heaviest amps. Use 2x if they crackle.
+
+NEW IN 1.7
+  Two microphones with blend and phase, four more real cab recordings, low and high cut.
+  Chug control, a one-band compressor for palm mutes. Interface level, to calibrate the input. Input, output and
+  reduction meters.
+  Changing any part, cab or knob while playing no longer clicks or stalls the audio.
+  Bad audio from another plugin can no longer silence it.
+  New preset: Peavey 5150, boosted, matched to a capture of a real boosted 5150.
+  Projects from 1.6 open, but Chug control starts at 6 in them. Set it to 0 for the old sound.
 
 NEW IN 1.6
   Much less fizz. The metal amps were compared with 19 real high-gain amps through the same cab and corrected.

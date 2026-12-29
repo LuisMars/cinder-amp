@@ -1,1 +1,1 @@
-require('../web/mix.js');const fs=require('fs'),b=fs.readFileSync(process.argv[2]),x=new Float32Array(b.buffer,b.byteOffset,b.length/4),m=new Mixer(48000,+process.argv[4]);fs.writeFileSync(process.argv[3],Buffer.from(Float32Array.from(x,v=>m.go(v)).buffer))
+require('../web/mix.js');const fs=require('fs'),b=fs.readFileSync(process.argv[2]),x=new Float32Array(b.buffer,b.byteOffset,b.length/4),m=new Mixer(48000,{mud:+process.argv[4]});fs.writeFileSync(process.argv[3],Buffer.from(Float32Array.from(x,v=>m.go(v)).buffer))

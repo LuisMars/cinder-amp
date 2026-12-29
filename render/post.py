@@ -35,6 +35,8 @@ if 'room' in sys.argv:
     hz=np.zeros((H,W_))
     for cx,a in((.18,.26),(.76,.17)):sp=.05+.26*yy;hz+=a*np.exp(-((xx-cx)/sp)**2)*np.exp(-yy*1.5)*(.55+.9*nz)
     x=1-(1-x)*(1-hz[...,None]*np.array([1,.66,.42]));x=x*np.clip((1-yy)/.30,0,1)[...,None]+np.array([11,7,6])/255*(1-np.clip((1-yy)/.30,0,1)[...,None]);sv(Image.fromarray((np.clip(x,0,1)*255).astype('uint8')),'wall',80);f=Image.open(O+'floor.png').convert('RGB');sv(f,'floor',82)
+if 'mic' in sys.argv:
+    for i in(0,1):a=Image.open(O+f'mic{i}.png').convert('RGB').crop((0,0,912,471));a.save(S+f'mic{i}.webp',quality=86,method=6);a.save(P+f'mic{i}.png')
 if 'plug' in sys.argv:
     import io;Z=1.5;WW,HH=1120,800;D='../plugins/Cinder/';rs=lambda im,w,h:im.resize((round(w*Z),round(h*Z)),Image.LANCZOS)
     wall=Image.open(P+'wall.png').convert('RGBA');bg=Image.new('RGBA',(round(WW*Z),round(HH*Z)),(10,7,6,255));k=48*Z*40/wall.width;w=wall.resize((round(wall.width*k),round(wall.height*k)));bg.paste(w,(round((WW*Z-w.width)/2),0))
@@ -54,6 +56,7 @@ if 'plug' in sys.argv:
     kn=Image.open(P+'knob.png').resize((864,864),Image.LANCZOS);kn.quantize(256,method=Image.Quantize.FASTOCTREE).save(P+'plug_knob.png',optimize=False) if 0 else kn.save(P+'plug_knob.png')
     Image.open(P+'cap.png').resize((84,60),Image.LANCZOS).save(P+'plug_cap.png')
     L=[('bg',P+'plug_bg.jpg'),('peds0',P+'plug_peds0.jpg'),('peds1',P+'plug_peds1.jpg'),('knob',P+'plug_knob.png'),('cap',P+'plug_cap.png')]
+    for i in(0,1):Image.open(P+f'mic{i}.png').resize((630,325),Image.LANCZOS).save(P+f'plug_mic{i}.jpg',quality=88);L.append((f'mic{i}',P+f'plug_mic{i}.jpg'))
     for v_ in('6L6','EL34','6V6','EL84','KT88','6550','KT66','KT77','pre'):Image.open(P+f'v_{v_}.png').resize((172,307),Image.LANCZOS).save(P+f'plug_v_{v_}.png');L.append(('v_'+v_,P+f'plug_v_{v_}.png'))
     import soundfile as sf
     x=sf.read('measuring_riff.wav')[0][6000:33000,0];o='// Rendered in Blender Cycles; the riff is from Guitar-TECHS, CC BY 4.0\n#pragma once\n#include <cstdint>\nstatic const int16_t RIFF[]={'+','.join(str(int(v*32767)) for v in x)+'};\n'

@@ -96,7 +96,19 @@ Wright, Damskagg, Juvela and Valimaki, [Real-Time Guitar Amplifier Emulation wit
 
 The open ones were read in source form in December 2026. No code was copied from them. The idea taken from LiveSPICE is its more accurate time stepping.
 
-## 4. Open questions
+## 4. What a producer does after the amp
+
+Published interviews and session breakdowns of modern metal records agree on a short recipe:
+
+- **An overdrive in front, with its drive low.** It cuts lows before the distortion. The pairing that keeps coming up is a 5150 and a Tube Screamer, an SM57 and a Vintage 30 ([Nail The Mix on Andy Sneap](https://www.nailthemix.com/andy-sneap)).
+- **Less gain than you expect,** and every rhythm part played twice and panned apart.
+- **A high-pass filter,** then one compressor band on the low mids that only moves on palm mutes ([Waves, metal mixing tips](https://www.waves.com/metal-mixing-tips-andy-sneap)).
+- **Two microphones,** lined up in time, balanced by ear.
+- **Calibrated input.** An amp model only clips as the real one does if it gets the real voltage. That needs the interface's maximum input level in dBu ([NAM on calibration](https://neural-amp-modeler.readthedocs.io/en/stable/tutorials/calibration.html)).
+
+Cinder's boosted 5150, Chug control, Low cut, two microphones and Interface level come from this list. The people quoted have no part in this project.
+
+## 5. Open questions
 
 - **Output transformer.** Saturation made no measurable difference with these riffs. Lower tunings or a cranked power amp might change that. A starting point: de Paiva and others, *Real-Time Audio Transformer Emulation for Virtual Tube Amplifiers* (2011).
 - **Valve spread.** Real 12AX7s differ from one another. The Dempwolf parameters for one valve suited the 5150 and no other amp tested.

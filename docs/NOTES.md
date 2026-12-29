@@ -4,6 +4,52 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## Version 1.7
+
+The question for this version: what would stop a working metal producer from using it on a record?
+
+### Behaviour in a session
+
+**Method:** `research/session_clicks.py` changes one thing while a note rings and looks at the largest jump in the waveform compared with the normal signal (1 is no click), and at the slowest audio block. A block of 128 samples at 48 kHz has 2.67 ms.
+
+| Change while playing | 1.6 | 1.7 |
+|---|---|---|
+| Cab, click ratio | 8.4 | 1.0 |
+| Output knob, click ratio | 6.5 | 1.0 |
+| Valve, pedal or power amp, slowest block | 4.9 ms | 1.7 ms |
+| Every other control, click ratio | not measured | 0.6 to 1.5 |
+
+**Cause:** the audio thread solved the resting voltages of a new amp itself, and cabs and output gain jumped.
+
+**Fix:** a second amp settles on its own thread and is faded in when ready. Cabs crossfade over 20 ms and gains glide.
+
+`research/session_formats.py` covers buffer sizes, sample rates, saved state and broken input. It found one fault: NaN at the input silenced the plugin until it was reloaded. The plugin is compiled with fast maths, which allows the compiler to drop an ordinary NaN test, so the check now looks at the bits. The input is also limited to 16 times full scale.
+
+### Palm mutes
+
+**Finding:** against four captures of real boosted amps, the jump in the low mids on the hardest palm mutes was within their range, but on the high side, about 1 dB over the average.
+
+**Added:** Chug control, one compressor band from about 120 to 300 Hz, as metal mixers commonly use after the amp. At the default of 6 it takes 3 to 5 dB off the hardest chugs and nothing off leads.
+
+### A boosted 5150
+
+The stock preset with an 808 in front was 2 to 6 dB too heavy at 80 to 125 Hz against a capture of a real boosted block letter 5150. The new preset is within about 1 dB of it in every band above 60 Hz. It was fitted on the same riffs it is compared on, so treat that as a fit and not as a prediction.
+
+### Two microphones
+
+Four more recordings from the same CC0 pack. Their starts were lined up so that blending any two loses less than 0.6 dB to cancellation.
+
+### Tried and dropped
+
+- Predicting the next solution from the last ones: 3 to 4% fewer instructions, and some blocks of the VH4 stopped converging.
+- Skipping the coarse step when a fine one is certain: 10% faster, more aliasing on the Mark.
+- 2x as the default quality: aliasing on the Ultimate rises to -31 dB for a 4.6 kHz note. 4x stays.
+- Switching to 8x by itself for offline renders: the plugin framework does not pass on that a render is offline.
+
+### Still open
+
+Nobody has compared this blind with a real amp. The Windows build has never been run. Input is mono.
+
 ## Version 1.6
 
 ### The fizz

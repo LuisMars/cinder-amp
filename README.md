@@ -9,13 +9,32 @@ Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power am
 ## What's in it
 
 - **3 Cinder amps** built from the best parts of the others: *Ultimate* (tight, high gain), *Tar* (doom), *Flare* (lead)
-- **19 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall and Powerball
+- **19 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall and Powerball, plus a boosted 5150 matched to a real one
 - **Pedals:** 808 overdrive, treble booster, clean boost, HM-2 style chainsaw, noise gate
 - **Valve types** for every socket, with Bias and Sag
-- **Cabs:** two real 4x12 recordings, three approximations, or your own impulse response (plugin)
+- **Cabs:** six real 4x12 recordings, three approximations, or your own impulse response. Blend two microphones and flip the phase
+- **Mix tools:** low and high cut, a chug control that ducks the low mids on hard palm mutes, mud cut, room
+- **Interface level** in dBu, so the amp gets the voltage your guitar really makes
 - **Pickers that measure** what each part would do to your current amp, before you choose it
 
 ![The pedals](docs/images/pedals.png)
+
+## In a session
+
+![The cab page of the plugin](docs/images/plugin.png)
+
+The plugin is tested the way a session would use it:
+
+| Test | Result |
+|---|---|
+| Swap a valve, pedal, power amp or cab while playing | No clicks, no gap, slowest 128-sample block 1.7 ms of the 2.67 available |
+| Turn any mix control while playing | No clicks |
+| Save a project and open it again | Identical, to -162 dB |
+| Buffers from 16 to 8192 samples | Identical, to -101 dB |
+| 44.1, 88.2, 96 and 192 kHz | Within 0.03 dB of 48 kHz in every band |
+| Broken audio (NaN, infinity) at the input | Recovers at once |
+
+Not there yet: true stereo input (it reads the left channel), tuner, transpose, code signing.
 
 ## Try it
 
@@ -111,7 +130,7 @@ Third-party material in this repository:
 | `web/di_chug.wav`, `di_doom.wav`, `di_groove.wav`, `di_thrash.wav` | [Automated-GuitarAmpModelling](https://github.com/GuitarML/Automated-GuitarAmpModelling), cut, aligned and double-tracked | GPL v3, text in `licences/GPL-3.0.txt` |
 | `web/ref_5150.wav` | The chug riff through a Helga B capture from [NAM_models](https://github.com/pelennor2170/NAM_models) | GPL v3, same text |
 | `web/di_chords.wav`, `di_rhythm.wav`, `di_lead.wav`, `render/measuring_riff.wav` | [Guitar-TECHS](https://zenodo.org/records/14963133) by Pedroza, Taheri, Abreu, Corey and Roman, edited | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `web/c412.wav`, `v30.wav`, `v30r.wav` | Emerald Pack and Brutal IR Pack by Bastian Karschewski, [Jester Dyne Productions](https://jester-dyne-productions.com), resampled and trimmed | CC0 |
+| `web/c412.wav`, `v30.wav`, `v30b.wav`, `v30p.wav`, `dv77.wav`, `e606.wav` | Emerald Pack and Brutal IR Pack by Bastian Karschewski, [Jester Dyne Productions](https://jester-dyne-productions.com), resampled and trimmed | CC0 |
 | `render/fonts/`, `plugins/Cinder/Font.h` | Sofia Sans Semi Condensed, UnifrakturCook | SIL OFL 1.1, text in `LICENSES.txt` |
 
 The GPL recordings are used by the page only. The plugin contains none of them. DPF (ISC) and CLAP (MIT) texts are in `LICENSES.txt`.
