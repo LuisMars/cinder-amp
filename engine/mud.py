@@ -7,7 +7,7 @@ def mud(y):
     F=np.abs(np.fft.rfft(y))**2;f=np.fft.rfftfreq(len(y),1/FS);b=lambda a,c:F[(f>=a)&(f<c)].sum();return 10*np.log10(b(150,450)/b(1500,5000)),10*np.log10(b(60,150)/b(1500,5000))
 def show(n,y):print(n[:38].ljust(39),' '.join('%4d'%v for v in L(y)),'| mud %.1f low %.1f'%mud(y))
 if __name__=='__main__':
-    d=sf.read('site/di_chug.wav')[0][:,0];print(' '*39,' '.join('%4d'%c for c in C2))
+    d=sf.read('site/di_chug.wav',always_2d=True)[0][:,0];print(' '*39,' '.join('%4d'%c for c in C2))
     for g in(1,.4):
         sf.write('/tmp/d.wav',d*g,FS);print('--- input gain',g);show('DI',d)
         for n in[f[8:-4] for f in glob.glob('../real/*Cab*.nam')]:

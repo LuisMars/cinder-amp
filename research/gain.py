@@ -1,7 +1,7 @@
 from ref import *
 import json
 P={p['name']:p['cfg'] for p in json.load(open('presets.json'))}
-d=sf.read('site/di_chug.wav')[0][:,0]
+d=sf.read('site/di_chug.wav',always_2d=True)[0][:,0]
 def sg(f,A=1e-4):
     t=np.arange(FS//2)/FS;y=f(A*np.sin(2*np.pi*700*t))[-9600:];return y
 def comp(f):

@@ -4,7 +4,7 @@ from eng import run,L;from scipy import signal as S
 import subprocess
 J=subprocess.Popen(['node','../jvm/srv3.js'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
 def C(k={},b={}):J.stdin.write(json.dumps(dict(n='Marshall JVM410H',k=k,b=b))+'\n');J.stdin.flush();return json.loads(J.stdout.readline())
-x=sf.read('../../web/di_chug.wav')[0][:48000*4,0];x=x/abs(x).max()
+x=sf.read('../../web/di_chug.wav',always_2d=True)[0][:48000*4,0];x=x/abs(x).max()
 B=[(60,250),(250,1000),(1000,4000),(4000,10000)]
 def bands(y):f,P=S.welch(y,48000,nperseg=4096);return np.array([10*np.log10(P[(f>=a)&(f<b)].sum()+1e-20) for a,b in B])
 print('chug riff, peak level: change the correction makes, whole and per band, dB')

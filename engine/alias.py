@@ -11,7 +11,7 @@ if __name__=='__main__':
       for f in(1237,2711,4603):print(n[:16].ljust(17),f,'Hz  alias dB:',' '.join('%dx %.0f'%(o,ali(P[n],f,o)) for o in(2,4,8)))
   # how far each quality setting is from a very fine reference, small signal and driven
   import soundfile as sf
-  x=sf.read('../web/di_chug.wav')[0][:FS*3,0]
+  x=sf.read('../web/di_chug.wav',always_2d=True)[0][:FS*3,0]
   for n in('Cinder Ultimate','Peavey 5150'):
       c=list(P[n]);c[21]=0;R=run(x,c,os_=16);F=lambda y:np.abs(np.fft.rfft(y))**2;f=np.fft.rfftfreq(len(x),1/FS)
       for o in(2,4,8):

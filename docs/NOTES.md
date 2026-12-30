@@ -4,6 +4,30 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## 2.2: two more real amps, fitted as circuits
+
+**The source.** Vossen (northernfox on TONE3000) shares his captures and reamps in a public folder: a 1989 JCM800 2203 at several knob settings, with its preamp and power amp also captured alone, and a three channel Dual Rectifier at every whole number on the Gain knob with the other controls at noon. All through a Suhr reactive load. The TONE3000 page licenses the files for use and lets people publish what they output, but not the files. None is in this repository.
+
+**Blind.** Textbook values gave a JCM800 within about 1.1 dB of the real tone at full gain, and a Rectifier within 1.2 dB at Gain 10 but 10 dB off at Gain 1. A sweep showed why: the real Gain knob at 5 did what ours did at 3. The error was in the parts around the pot.
+
+**Fit.** 22 values for the Rectifier and 25 for the JCM800, each held near its textbook value, by least squares on the wave itself. Error is waveform error, tone in brackets:
+
+| Captures | Textbook | Fitted and rounded |
+|---|---|---|
+| Rectifier, Gain 2, 4, 6, 8, 10 (fitted) | 0.195 (2.2 dB) | 0.082 (1.4 dB) |
+| Rectifier, Gain 1, 3, 5, 7, 9 (held out) | 0.237 (3.6 dB) | 0.090 (2.2 dB) |
+| Rectifier, orange channel, never fitted | 0.181 (2.7 dB) | 0.097 (2.0 dB) |
+| JCM800, 4 settings (fitted) | 0.252 (1.3 dB) | 0.114 (0.7 dB) |
+| JCM800, 3 settings (held out) | 0.256 (1.6 dB) | 0.159 (1.0 dB) |
+
+**What moved.** The Rectifier's Gain pot has a steeper taper than the usual audio law, and smaller treble capacitors around it. The JCM800's Preamp pot behaves close to linear, and its power amp has much less feedback than the schematic suggests. A fit can hide one wrong part behind another, so these are values that behave like the amp and not a parts list. One was pulled back by hand: the Rectifier's fit asked for output valves idling at 148% of their rating, and ships at 110%.
+
+**Still off.** Rectifier Gain 1 is 6 dB out in tone. One JCM800 capture doesn't state its Presence setting, and 5 was assumed.
+
+**Networks.** The JVM410H and 5150 keep their own, with the same weights. The code that runs them was rewritten to work on four numbers at a time, which makes the network about 3.6 times cheaper in the browser. The output differs from the old code by as much as the old code differs from itself under another compiler setting.
+
+**Riffs.** The four metal riffs were cut from longer takes, looped and doubled left and right, which sounded artificial. The page now has nine single takes of 10 to 15 seconds with no loops inside. The page splits them into slices, renders them on several cores, and starts to play before the end is ready.
+
 ## 2.1: more sources, and one network for every amp
 
 The sound of the engine did not change in this version. Three questions were asked, and none of the answers earned a place in it.

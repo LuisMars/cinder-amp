@@ -2,7 +2,7 @@ import numpy as np,soundfile as sf,time,json,sys,threading,subprocess
 from pedalboard import load_plugin
 from eng import run
 p=load_plugin('../dpf/bin/Cinder.vst3');print(len(p.parameters),'params',list(p.parameters)[:12])
-x=sf.read('../web/di_chug.wav')[0][:,0].astype(np.float32);S=np.stack([x,x])
+x=sf.read('../web/di_chug.wav',always_2d=True)[0][:,0].astype(np.float32);S=np.stack([x,x])
 t=time.time();y=p.process(S,48000,buffer_size=128);print('Ultimate 4x: %.2fx realtime load at 128 samples'%((time.time()-t)/(len(x)/48000)),'rms dB %.1f peak %.2f'%(20*np.log10(y.std()),abs(y).max()))
 P={q['name']:q['cfg'] for q in json.load(open('presets.json'))}
 p.record_mix=False;p.room=0;o=json.load(open('outdb.json'));p.reset();y=p.process(S,48000,buffer_size=256)[0]

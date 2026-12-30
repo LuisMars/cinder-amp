@@ -1,6 +1,6 @@
 import re
 from mixtest import *
-d=sf.read('../web/di_chug.wav')[0][:,0];sf.write('/tmp/d.wav',d,FS)
+d=sf.read('site/di_chug.wav',always_2d=True)[0][:,0];sf.write('/tmp/d.wav',d,FS)
 if __name__=='__main__':
     import sys;m=5;print(' '*39,' '.join('%4d'%c for c in C2))
     for n in('Helga B 5150 BlockLetter - NoBoost','Helga B 5150 BlockLetter - Boosted','Helga B 6505+ Red ch - NoBoost','Helga B III Red - NoBoost','Tim R JCM2000 L2 G6','Roman A LT_MESA_MARKIV_1'):

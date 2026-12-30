@@ -19,7 +19,8 @@ Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power am
 - **Cabs:** six real 4x12 recordings, three approximations, or your own impulse response. Blend two microphones and flip the phase
 - **Mix tools:** low and high cut, a chug control that ducks the low mids on hard palm mutes, mud cut, room
 - **Interface level** in dBu, so the amp gets the voltage your guitar really makes
-- **Every stage explained:** its wave, its circuit, what to listen for, and the measured change each swap would make
+- **Every stage explained:** its wave, its circuit and what to listen for
+- **A map of parts instead of a list:** each part sits where it sounds, tight to full and softer to hotter, with the measured change before you choose it
 
 ![The pedals](docs/images/pedals.png)
 
@@ -83,6 +84,14 @@ One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to W
 | Preamp, waveform error, with the learned correction | **0.032** on average |
 
 For scale, the best published neural model of this amp reports 0.023 on unseen settings, trained at three tone settings. Trained at one, as here, it reports 0.048. Those figures cover the whole amp and are computed on other clips, so compare them loosely.
+
+**Against a Dual Rectifier and a JCM800, circuit alone.** Part values and knob travel were fitted to some captures by vossen (northernfox on [TONE3000](https://www.tone3000.com)), then tested on the rest. There is no network in these two. No capture file is in this repository.
+
+| Waveform error, captures not used for fitting | Textbook values | Fitted values |
+|---|---|---|
+| Dual Rectifier, red channel, 5 Gain settings | 0.237 | **0.090** |
+| Dual Rectifier, orange channel, 3 Gain settings | 0.181 | **0.097** |
+| JCM800, 3 knob settings | 0.256 | **0.159** |
 
 **Against a 6505 at 41 known knob settings.** [TONE3000](https://www.tone3000.com) has a pack of captures of a Peavey 6505 lead channel by OutmodedElectronics, made through a reactive load with the knob positions written down. Half were used to fit and train, the rest only to test. No capture file is in this repository.
 
@@ -167,16 +176,15 @@ Third-party material in this repository:
 
 | Files | Source | Licence |
 |---|---|---|
-| `web/di_chug.wav`, `di_doom.wav`, `di_groove.wav`, `di_thrash.wav` | [Automated-GuitarAmpModelling](https://github.com/GuitarML/Automated-GuitarAmpModelling), cut, aligned and double-tracked | GPL v3, text in `licences/GPL-3.0.txt` |
-| `web/ref_5150.wav` | The chug riff through a Helga B capture from [NAM_models](https://github.com/pelennor2170/NAM_models) | GPL v3, same text |
-| `web/di_jvm.wav`, `ref_jvm.wav` | [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) by Miklánek, Wright, Välimäki and Schimmel, cut and resampled | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `web/ref_5150.wav` | The chug riff through a Helga B capture from [NAM_models](https://github.com/pelennor2170/NAM_models) | GPL v3, text in `licences/GPL-3.0.txt` |
+| `web/di_chug.wav`, `di_thrash.wav`, `di_breakdown.wav`, `di_jvm.wav`, `ref_jvm.wav` | [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) by Miklánek, Wright, Välimäki and Schimmel, cut and resampled | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `engine/jvm_net.h`, `plugins/Cinder/JvmNet.h`, `research/hybrid/weights.pt` | Weights trained on the Marshall JVM 410H Dataset, as above | Trained on CC BY 4.0 material |
 | `engine/p65_net.h`, `plugins/Cinder/P65Net.h`, `research/p65/weights.pt` | Weights trained on the output of 6505 captures by OutmodedElectronics, shared on [TONE3000](https://www.tone3000.com). The captures are not included | See the TONE3000 licence |
-| `web/di_chords.wav`, `di_rhythm.wav`, `di_lead.wav`, `render/measuring_riff.wav` | [Guitar-TECHS](https://zenodo.org/records/14963133) by Pedroza, Taheri, Abreu, Corey and Roman, edited | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `web/di_doom.wav`, `di_groove.wav`, `di_rhythm.wav`, `di_lead.wav`, `di_chords.wav`, `render/measuring_riff.wav` | [Guitar-TECHS](https://zenodo.org/records/14963133) by Pedroza, Taheri, Abreu, Corey and Roman, edited | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `web/c412.wav`, `v30.wav`, `v30b.wav`, `v30p.wav`, `dv77.wav`, `e606.wav` | Emerald Pack and Brutal IR Pack by Bastian Karschewski, [Jester Dyne Productions](https://jester-dyne-productions.com), resampled and trimmed | CC0 |
 | `render/fonts/`, `plugins/Cinder/Font.h` | Sofia Sans Semi Condensed, UnifrakturCook | SIL OFL 1.1, text in `LICENSES.txt` |
 
-The GPL recordings are used by the page only. The plugin contains none of them. DPF (ISC) and CLAP (MIT) texts are in `LICENSES.txt`.
+The GPL recording is used by the page only. The plugin does not contain it. DPF (ISC) and CLAP (MIT) texts are in `LICENSES.txt`.
 
 Cinder's own code has no licence yet, so all rights are reserved until one is added.
 

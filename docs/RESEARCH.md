@@ -102,6 +102,7 @@ The open ones were read in source form in December 2026. No code was copied from
 |---|---|---|---|
 | [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) | One amp, 36 settings, preamp and speaker outputs | CC BY 4.0 | Matching, training, tests |
 | 6505 pack by OutmodedElectronics on [TONE3000](https://www.tone3000.com) | One amp, 101 captures with the knobs written down | TONE3000 licence | Matching, training, tests |
+| Captures and reamps by vossen, linked from [TONE3000](https://www.tone3000.com/tones/marshall-jcm800-2203-boostplain-5749) | JCM800 with preamp and power amp alone, Dual Rectifier across the Gain knob | TONE3000 licence | Matching, tests |
 | [TS808HW dataset](https://zenodo.org/records/24165365) | One pedal, 121 settings | CC BY 4.0 | Test of the 808 |
 | [GuitarML ToneLibrary](https://github.com/GuitarML/ToneLibrary) | Small neural models, some with a gain knob | GPL v3 | Rough test of the Mark IIC+ |
 | [NAM_models](https://github.com/pelennor2170/NAM_models) | Many amps, knobs mostly unknown | GPL v3 | Comparing sounds |

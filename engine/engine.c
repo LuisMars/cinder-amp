@@ -185,15 +185,22 @@ static double fine(double v){static Stage S0[MAXS];static double B[MAXS+1][NC+3]
 static int nnp,nnR,nnw,nnc,nnd,nnq;static float nh[16<<NL][NH]; // one ring per layer, 16<<l long
 #define RING(l,i) nh[(16<<(l))+(((i))&((16<<(l))-1))]
 static double ne0,ne1,ne_,nx_,nz[MAXS],nacc[MAXS],nq[64];
-static inline float ftanh(float x){if(x>4.97f)return 1;if(x<-4.97f)return -1;float q=x*x;return x*(135135+q*(17325+q*(378+q)))/(135135+q*(62370+q*(3150+q*28)));}
-static float nnrun(const float*c){const float*w=nnon==2?NNW2:NNW;float h[NH],S_[NH]={0};
-#define DENSE(o,no,i_,ni,bias) {for(int a=0;a<no;a++)o[a]=0;for(int b=0;b<ni;b++){const float q=i_[b];for(int a=0;a<no;a++)o[a]+=q*w[b*no+a];}w+=no*ni;if(bias){for(int a=0;a<no;a++)o[a]+=w[a];w+=no;}}
- DENSE(h,NH,c,nni,1)
- for(int l=0;l<NL;l++){int d=nnR<<l;float*H=RING(l,nnp);for(int a=0;a<NH;a++)H[a]=h[a];float g[2*NH],t[2*NH],z[NH],r[NH];const float*x[3]={RING(l,nnp-2*d),RING(l,nnp-d),H};
-  for(int a=0;a<2*NH;a++)g[a]=0;for(int j=0;j<3;j++){for(int b=0;b<NH;b++){const float q=x[j][b];for(int a=0;a<2*NH;a++)g[a]+=q*w[b*2*NH+a];}w+=2*NH*NH;}for(int a=0;a<2*NH;a++)g[a]+=w[a];w+=2*NH;
-  DENSE(t,2*NH,c,nni,0) for(int a=0;a<NH;a++)z[a]=ftanh(g[a]+t[a])*(.5f+.5f*ftanh(.5f*(g[NH+a]+t[NH+a])));
-  DENSE(r,NH,z,NH,1) for(int a=0;a<NH;a++)h[a]+=r[a];DENSE(r,NH,z,NH,0) for(int a=0;a<NH;a++)S_[a]+=r[a];}
- float p[NH];for(int a=0;a<NH;a++)S_[a]=ftanh(S_[a]);DENSE(p,NH,S_,NH,1) for(int a=0;a<NH;a++)p[a]=ftanh(p[a]);float o=w[NH];for(int a=0;a<NH;a++)o+=p[a]*w[a];nnp++;return o;}
+// Four lanes at a time. The running sums stay in registers, so each weight is read once and nothing is written back until the end of a layer
+typedef float V4 __attribute__((vector_size(16)));typedef int I4 __attribute__((vector_size(16)));
+static inline V4 ld(const float*p){V4 v;__builtin_memcpy(&v,p,16);return v;}
+static inline void sto(float*p,V4 v){__builtin_memcpy(p,&v,16);}
+static inline V4 sp(float x){V4 v={x,x,x,x};return v;}
+static inline V4 vth(V4 x){const V4 h=sp(4.97f);I4 a=x>h,b=x<-h;x=(V4)(((I4)x&~a&~b)|((I4)h&a)|((I4)(-h)&b));const V4 q=x*x;return x*(135135+q*(17325+q*(378+q)))/(135135+q*(62370+q*(3150+q*28)));}
+static float nnrun(const float*c){const float*w=nnon==2?NNW2:NNW;V4 h0,h1,h2,k0=sp(0),k1=k0,k2=k0;
+#define D3(a0,a1,a2,in,n,bias) {for(int b=0;b<(n);b++,w+=NH){const V4 q=sp((in)[b]);a0+=q*ld(w);a1+=q*ld(w+4);a2+=q*ld(w+8);}if(bias){a0+=ld(w);a1+=ld(w+4);a2+=ld(w+8);w+=NH;}}
+ h0=h1=h2=sp(0);D3(h0,h1,h2,c,nni,1)
+ for(int l=0;l<NL;l++){int d=nnR<<l;float*H=RING(l,nnp);sto(H,h0);sto(H+4,h1);sto(H+8,h2);const float*x[3]={RING(l,nnp-2*d),RING(l,nnp-d),H};
+  V4 g0=sp(0),g1=g0,g2=g0,g3=g0,g4=g0,g5=g0;
+#define G6(f) {const V4 q=sp(f);g0+=q*ld(w);g1+=q*ld(w+4);g2+=q*ld(w+8);g3+=q*ld(w+12);g4+=q*ld(w+16);g5+=q*ld(w+20);w+=2*NH;}
+  for(int j=0;j<3;j++)for(int b=0;b<NH;b++)G6(x[j][b])
+  g0+=ld(w);g1+=ld(w+4);g2+=ld(w+8);g3+=ld(w+12);g4+=ld(w+16);g5+=ld(w+20);w+=2*NH;for(int b=0;b<nni;b++)G6(c[b])
+  float z[NH];sto(z,vth(g0)*(.5f+.5f*vth(.5f*g3)));sto(z+4,vth(g1)*(.5f+.5f*vth(.5f*g4)));sto(z+8,vth(g2)*(.5f+.5f*vth(.5f*g5)));D3(h0,h1,h2,z,NH,1) D3(k0,k1,k2,z,NH,0)}
+ float S_[NH],p[NH];sto(S_,vth(k0));sto(S_+4,vth(k1));sto(S_+8,vth(k2));V4 p0=sp(0),p1=p0,p2=p0;D3(p0,p1,p2,S_,NH,1) p0=vth(p0);p1=vth(p1);p2=vth(p2);p0=p0*ld(w)+p1*ld(w+4)+p2*ld(w+8);nnp++;return w[NH]+p0[0]+p0[1]+p0[2]+p0[3];}
 static void nnstep(double x){static const float sc[2][7]={{1/1.4f,1/21.f,1/28.f,1/63.f,1/45.5f},SC2};nx_+=x;for(int k=0;k<nni-1;k++)nacc[k]+=S[k].cf?S[k].k:S[k].p;
  if(++nnc>=nnw){float c[NI];c[0]=(float)(nx_/nnw*(8/4.36));nx_=0;for(int k=0;k<nni-1;k++){c[1+k]=(float)(nacc[k]/nnw-nz[k])*sc[nnon-1][k];nacc[k]=0;}nnc=0;ne0=ne1;ne1=30*nnrun(c);}
  nq[nnq&63]=ne0+(ne1-ne0)*(nnc+1)/nnw;ne_=nq[(nnq-nnd)&63];nnq++;}

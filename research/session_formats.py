@@ -1,7 +1,7 @@
 """Session tests for the built plugin. Run from the engine folder: python3 ../research/session_formats.py path/to/Cinder.vst3"""
 import numpy as np,soundfile as sf,time
 from pedalboard import load_plugin
-import sys;V=sys.argv[1];P=load_plugin(V);x=sf.read('../web/di_chug.wav')[0][:,0].astype(np.float32)
+import sys;V=sys.argv[1];P=load_plugin(V);x=sf.read('../web/di_chug.wav',always_2d=True)[0][:,0].astype(np.float32)
 db=lambda y:20*np.log10(np.std(y)+1e-9);go=lambda p,x,fs=48000,n=512,**k:p.process(np.stack([x,x]),fs,buffer_size=n,**k)
 P.room=0
 r=go(P,x)[0]

@@ -83,7 +83,7 @@ protected:
  const char*getDescription()const override{return "Modular tube guitar amp, solved at component level";}
  const char*getMaker()const override{return "Cinder";}
  const char*getLicense()const override{return "Copyright LuisMars, all rights reserved";}
- uint32_t getVersion()const override{return d_version(2,1,0);}
+ uint32_t getVersion()const override{return d_version(2,2,0);}
  int64_t getUniqueId()const override{return d_cconst('C','d','M','A');}
  void initParameter(uint32_t i,Parameter&p)override{if(i>=pCount){static const char*const N[]={"Input peak","Output peak","Chug reduction"},*const S[]={"inpeak","outpeak","chuggr"};p.hints=kParameterIsAutomatable|kParameterIsOutput;p.name=N[i-pCount];p.symbol=S[i-pCount];p.unit="dB";p.ranges.min=i==pGR?-24:-90;p.ranges.max=i==pGR?0:24;p.ranges.def=p.ranges.min;return;}
   p.hints=kParameterIsAutomatable;p.ranges.min=0;p.ranges.max=1;p.ranges.def=PRE[0].v[i];

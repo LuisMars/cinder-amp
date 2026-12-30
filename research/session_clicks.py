@@ -2,7 +2,7 @@
 import numpy as np,soundfile as sf,time,sys
 from pedalboard import load_plugin
 P=load_plugin(sys.argv[1]);fs=48000
-x=sf.read('../web/di_chug.wav')[0][:,0].astype(np.float32)
+x=sf.read('../web/di_chug.wav',always_2d=True)[0][:,0].astype(np.float32)
 def play(ev,n=128,sec=4,src=x,times=False):
     P.reset();o=[];T=[];k=0
     for i in range(0,int(sec*fs),n):

@@ -17,7 +17,7 @@ struct Build{
  void C(int a,int b,double x){if(x!=0){double q[4]={1,double(a),double(b),x};std::copy(q,q+4,e[ne++]);}}
  void els(const El*l,int cnt,bool skipFirstC,bool plain){for(int i=0;i<cnt;i++){const El&q=l[i];if(skipFirstC&&i==0&&q.t==0)continue;
   if(q.t==0){int x=nx++;C(cur,x,q.a);cur=x;}else if(q.t==1){int x=nx++;R(cur,x,q.a);if(!plain)C(cur,x,q.b);cur=x;}else if(q.t==2)R(cur,0,q.a);else if(q.t==3)C(cur,0,q.a);
-  else if(q.t==4){int x=nx++;R(cur,x,q.a);C(x,0,q.b);}else{int x=nx++;double g=aud(K(q.k));top=cur;R(cur,x,q.a*(1-g));R(x,0,q.a*g);C(cur,x,q.b);cur=x;}}}
+  else if(q.t==4){int x=nx++;R(cur,x,q.a);C(x,0,q.b);}else{int x=nx++;double g=q.l!=0?lawf(q.l,K(q.k)):aud(K(q.k));top=cur;R(cur,x,q.a*(1-g));R(x,0,q.a*g);C(cur,x,q.b);cur=x;}}}
  void net(const El*l,int cnt,const StackP*s){ne=0;nx=3;cur=1;top=0;if(s&&s->kind==1){els(s->pre,s->c,false,true);
    double c1=s->v[0],c2=s->v[1],c3=s->v[2],rt=s->v[3],rb=s->v[4],rm=s->v[5],rs=s->v[6];int a=nx++,w=nx++,d=nx++,S=nx++,ee=nx++,f=nx++;
    double t=(rt!=250e3||rb!=250e3)?bend(1.05,K(K_Treble)):aud(K(K_Treble)),b=bassPot(K(K_Bass)),m=s->fix?0:bend(1.27,K(K_Mid));
@@ -38,7 +38,7 @@ struct Build{
   for(int j=0;j<na;j++){int i=act[j];const TubeP&t=TUBEP[iv(pTube+i)-1];const int ty=type(i);cg=120e-12*(.2+.8*TMU[ty]);if(!j){tube(t,v[pVb]*.93,ty);ns++;ne=0;R(1,3,34e3);R(3,0,1e6);cur=3;grid();}
    else{bool here=i==at&&st.kind;if(here&&fo&&st.kind==1){follow(TUBEP[iv(pTube+act[j-1])-1]);ns++;}tube(t,v[pVb],ty,j==na-1?double(v[pHf]):0);ns++;const NetP&q=NETP[iv(pNet+i-1)];net(q.e,q.c,here?&st:nullptr);grid();}}
   if(fo&&at<0){follow(TUBEP[iv(pTube+act[na-1])-1]);ns++;}
-  const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;c[55]=v[pNN]>.5f?trained(v):0;return true;}
+  const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0,w.ml}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;c[55]=v[pNN]>.5f?trained(v):0;return true;}
  // the learned correction fits one circuit, see trained() in parts.js
  static bool like(const float*v,const int*T,const int*N,int n){auto q=[&](int i){return int(v[i]+.5f);};for(int i=0;i<8;i++){if(q(pTube+i)!=(i<n?T[i]:0))return false;if(i&&i<n&&q(pNet+i-1)!=N[i-1])return false;if(i<n&&q(pVal+i)>1)return false;}return true;}
  static int trained(const float*v){auto q=[&](int i){return int(v[i]+.5f);};const StackP&st=STACKP[q(pStack)];if(like(v,JVT,JVN,4)&&q(pFollow)&&!q(pPos)&&st.kind==1&&q(pHf)==0&&q(pVb)==360)return 1;return like(v,PVT,PVN,7)&&!q(pFollow)&&q(pPos)==6&&q(pStack)==P5150&&q(pHf)==80&&q(pVb)==390?2:0;}

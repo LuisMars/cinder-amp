@@ -2,7 +2,7 @@ import sys,time
 sys.path.insert(0,sys.argv[1])
 from eng import *
 import json,soundfile as sf
-P={p['name']:p['cfg'] for p in json.load(open(sys.argv[2]))};d=sf.read('../web/di_chug.wav')[0][:96000,0]
+P={p['name']:p['cfg'] for p in json.load(open(sys.argv[2]))};d=sf.read('../web/di_chug.wav',always_2d=True)[0][:96000,0]
 def ali(c,f,o,A=.2):
     n=FS;t=np.arange(int(n*1.5))/FS;y=run(A*np.sin(2*np.pi*f*t),c,os_=o)[-n:];Y=np.abs(np.fft.rfft(y*np.hanning(n)))**2;k=np.arange(len(Y));h=np.zeros(len(Y),bool)
     for m in range(1,int(20000/f)+1):h[max(0,m*f-3):m*f+4]=True
