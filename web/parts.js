@@ -174,6 +174,8 @@ const PRESETS=[
 function resolve(b){const act=b.tubes.map((t,i)=>t[0]?i:-1).filter(i=>i>=0);let at=b.at<0?-1:act.find(i=>i>=Math.max(b.at,1)&&i!=act[0])??-1;return{act,at}}
 function knobsOf(b){const{act,at}=resolve(b),o=[],add=x=>o.includes(x)||o.push(x),bo=BOOSTS[b.boost||'none'][3].forEach(add),st=STACKS[b.stack][2],tone=()=>{if(!st)return;if(st[0]=='tweed')add('Tone');else{add('Treble');st[7]||add('Mid');add('Bass')}};
  act.slice(1).forEach(i=>{if(i==at&&st?.[0]!='tweed')tone();NETS[b.tubes[i][1]||'plain'][2].forEach(e=>e[0]=='P'&&add(e[1]));if(i==at&&st?.[0]=='tweed')tone()});if(at<0)tone();if(b.master)add('Master');Object.keys(POWER[b.power][4]).forEach(add);if(b.trim&&b.power!='direct'){add('Bias');add('Sag')}if(b.eq)EQ.forEach(add);if(b.gate)add('Gate');return o}
+// The learned correction fits one circuit: the JVM410H preamp with its own valves. Swap anything before the tone stack and it steps aside.
+const trained=b=>{const j=PRESETS.find(p=>p.name=='Marshall JVM410H').tubes;return b.tubes.length>3&&b.tubes.every((t,i)=>i>3?!t[0]:t[0]==j[i][0]&&(!i||t[1]==j[i][1])&&!t[2])&&!!b.follower&&b.at<0&&Array.isArray(STACKS[b.stack][2])&&b.stack!='tweed'&&!b.hf&&b.vb==360};
 const aud=v=>(10**(2*v)-1)/99;
 // Pot curves measured on a real JVM410H: 'linear' tone pots are S shaped, because the ends of the track are conductive. The audio bass pot is close to exponential.
 const bend=(a,x)=>.5+.5*Math.tanh(a*(2*x-1))/Math.tanh(a),bassPot=x=>(Math.exp(3.7*x)-1)/(Math.exp(3.7)-1);
@@ -197,5 +199,5 @@ function compile(b,os){const K=x=>(b.knobs[x]??5)/10,{act,at}=resolve(b),st=STAC
  act.forEach((i,j)=>{const t=[...TUBES[b.tubes[i][0]]],ty=b.tubes[i][2]??t[6];if(j&&j==act.length-1)t[5]+=(b.hf||0)*p; // treble bleed after the last valve
   cap=120*p*(.2+.8*MU[ty]);if(!j)tube(t,b.vb*.93,fin([[[0,1,3,34*k],[0,3,0,M]],3],1),ty);else{const here=i==at&&st;if(here&&b.follower&&st[0]!='tweed')follow(TUBES[b.tubes[act[j-1]][0]]);tube(t,b.vb,fin(net(NETS[b.tubes[i][1]||'plain'][2],here?st:null),1),ty)}});
  const end=at<0&&st&&st[0]!='tweed';if(b.follower&&at<0)follow(TUBES[b.tubes[act.at(-1)][0]]);
- cfg.push(...fin(net([['C',22*n],b.master?['P','Master',M,0]:['S',M]],end?st:null),0));cfg[1]=ns;return cfg}
-if(typeof module!='undefined')module.exports={TRIODES,PENTODES,MU,BOOSTS,CABS,TUBES,NETS,STACKS,POWER,PRESETS,EQ,knobsOf,compile,resolve,migrate};
+ cfg.push(...fin(net([['C',22*n],b.master?['P','Master',M,0]:['S',M]],end?st:null),0));cfg[1]=ns;cfg[55]=trained(b)&&!b.plain?1:0;return cfg}
+if(typeof module!='undefined')module.exports={TRIODES,PENTODES,MU,BOOSTS,CABS,TUBES,NETS,STACKS,POWER,PRESETS,EQ,knobsOf,compile,resolve,migrate,trained};

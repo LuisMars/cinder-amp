@@ -4,6 +4,60 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## Version 1.9
+
+The question: where does a neural network earn its place in a circuit model?
+
+### Where
+
+The 1.8 tests had already found the gap. The tone controls and the power amp were close as circuits. What was left was in the distorting preamp. So the network sits there and nowhere else: it reads the guitar and the voltage at each of the four valves and the follower, looks back about 43 ms, and adds a few volts after the last valve. The tone stack, power amp and cab that follow are solved as before, so the knobs keep working at settings the network never saw.
+
+### Does the circuit help the network?
+
+Two networks of nearly the same size got the same training, 50 minutes on two processor cores and four gain settings with every tone knob at 5. One saw only the guitar and the gain setting. The other also saw inside the circuit. Both fed the solved tone stack. Waveform error, lower is better:
+
+| Never seen in training | Circuit alone | Network alone | Both |
+|---|---|---|---|
+| 8 tone settings, average | 0.151 | 0.032 | **0.029** |
+| Gain 4 | 0.090 | 0.021 | **0.015** |
+| Gain 6 | 0.090 | 0.018 | **0.014** |
+| Gain 8 | 0.093 | 0.090 | **0.033** |
+
+The network does most of the work on this measure. The circuit helps most where the training data has a hole. The positions of the real gain pot at 4, 6 and 8 were measured first, on another clip: 16, 24 and 66% of its travel.
+
+### The version that ships
+
+Trained on gain 1, 2, 4, 5, 8 and 10. Gain 6 and all eight tone settings were kept back. Results of the real engine on seconds 308 to 330 of the recordings:
+
+| | Without | With |
+|---|---|---|
+| 8 unseen tone settings | 0.144 | **0.032** |
+| Unseen gain 6 | 0.095 | **0.014** |
+| Phase, degrees | 7.0 | 3.6 |
+| Spectrogram, short / long, dB | 2.7 / 2.6 | 2.1 / 1.8 |
+| Roughness, dB | 0.26 | 0.15 |
+| Tone, dB | 0.62 | 0.63 |
+| Peaks, dB | 0.22 | 0.38 |
+
+Tone did not improve and peaks got slightly worse.
+
+### Three faults on the way
+
+- **The network cheated on size.** With a free output level it learned a huge correction and scaled everything back. The level is now fixed.
+- **It disturbed its own input.** Added to the driver valve, the correction changed that valve's load and so the voltages it was computed from. It now has its own copy of the tone network.
+- **False notes.** On high single notes it added tones at about -20 dB that no amp makes. Riff scores did not show this at all. Clean inputs did not help, so the network itself was the source. Training on pure tones with a penalty for false notes, as in [this paper](https://arxiv.org/abs/2505.11375), brought them to between -26 and -31 dB. Running the network at 192 kHz with its look-back stretched four times brought them to between -41 and -51 dB, against -47 to -53 for the circuit alone, with no change in accuracy.
+
+### Behaviour outside the training data
+
+From -50 to +12 dB playing level, with and without the 808, it changes level and tone by a dB or so at normal levels, and up to 4 dB on very quiet playing. Silence stays silent. Hiss at the input comes out about 5 dB louder.
+
+### Limits
+
+- One amp. Every other preset would need its own recordings with a dry input.
+- It fits one preamp, so it switches off when a valve in it is swapped.
+- It costs a third to a half more processor time.
+- No listening test.
+
 ## Version 1.8
 
 The question: can this be tested against a real amp whose knob settings are known, and with more than frequency balance?

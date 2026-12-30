@@ -1,4 +1,4 @@
-CINDER MODULAR AMP 1.8
+CINDER MODULAR AMP 1.9
 
 WINDOWS (64-bit)
   VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
@@ -28,6 +28,12 @@ USE
   Input trim: aim for DI peaks around -12 to -6 dBFS. With Interface level at 12, 0 dBFS is 4.4 V at the amp input.
   Quality 2x saves CPU, 4x is the default, 8x is for final renders. 2x is now close to what 4x was.
   The Mark IIC+, Friedman and DSL are the heaviest amps. Use 2x if they crackle.
+
+NEW IN 1.9
+  Learned correction, JVM410H only: a small neural network inside the preamp adds what the circuit misses. It was
+  trained on recordings of a real one. All knobs, the tone controls, power amp and pedals work as before.
+  It needs more CPU, roughly a third to a half on top. Quality 2x or switching it off brings that down.
+  It switches itself off if you swap a valve in that preamp. To get the 1.8 sound, turn it off.
 
 NEW IN 1.8
   New preset: Marshall JVM410H. Its parts were found by matching recordings of a real one at known knob settings.
@@ -76,7 +82,7 @@ CREDITS
   4x12 cab: Emerald Pack by Bastian Karschewski, Jester Dyne Productions, CC0.
   4x12 Vintage 30: Brutal IR Pack 1.0 by Bastian Karschewski, Jester Dyne Productions, CC0, resampled and trimmed.
   JVM410H preset: matched to the Marshall JVM 410H Dataset by Miklanek, Wright, Valimaki and Schimmel, CC BY 4.0.
-  No recording from it is in this plugin.
+  The learned correction was trained on it. No recording from it is in this plugin.
   Font: Sofia Sans Semi Condensed, SIL Open Font License 1.1. Badge lettering in the artwork: UnifrakturCook, same licence.
   Measuring riff, used by the pickers only: from Guitar-TECHS by Pedroza, Taheri, Abreu, Corey and Roman, CC BY 4.0, edited.
   Amp names identify the circuits the presets are based on. Their makers have no part in this plugin.

@@ -83,7 +83,7 @@ protected:
  const char*getDescription()const override{return "Modular tube guitar amp, solved at component level";}
  const char*getMaker()const override{return "Cinder";}
  const char*getLicense()const override{return "Copyright LuisMars, all rights reserved";}
- uint32_t getVersion()const override{return d_version(1,8,0);}
+ uint32_t getVersion()const override{return d_version(1,9,0);}
  int64_t getUniqueId()const override{return d_cconst('C','d','M','A');}
  void initParameter(uint32_t i,Parameter&p)override{if(i>=pCount){static const char*const N[]={"Input peak","Output peak","Chug reduction"},*const S[]={"inpeak","outpeak","chuggr"};p.hints=kParameterIsAutomatable|kParameterIsOutput;p.name=N[i-pCount];p.symbol=S[i-pCount];p.unit="dB";p.ranges.min=i==pGR?-24:-90;p.ranges.max=i==pGR?0:24;p.ranges.def=p.ranges.min;return;}
   p.hints=kParameterIsAutomatable;p.ranges.min=0;p.ranges.max=1;p.ranges.def=PRE[0].v[i];
@@ -111,11 +111,11 @@ protected:
   else if(i==pMicB){p.name="Second mic";p.symbol="mic2";en(NC_,[](int k){return k?CABP[k].n:"Off";});}
   else if(i==pBlend){p.name="Mic blend";p.symbol="blend";p.ranges.max=10;}else if(i==pPhase)sw("Second mic phase","phase2");
   else if(i==pLoCut){p.name="Low cut";p.symbol="locut";p.unit="Hz";p.ranges.min=20;p.ranges.max=200;}else if(i==pHiCut){p.name="High cut";p.symbol="hicut";p.unit="Hz";p.ranges.min=4000;p.ranges.max=20000;}
-  else if(i==pChug){p.name="Chug control";p.symbol="chug";p.ranges.max=10;}else if(i==pDbu){p.name="Interface level";p.symbol="dbu";p.unit="dBu";p.ranges.min=0;p.ranges.max=26;}
+  else if(i==pChug){p.name="Chug control";p.symbol="chug";p.ranges.max=10;}else if(i==pDbu){p.name="Interface level";p.symbol="dbu";p.unit="dBu";p.ranges.min=0;p.ranges.max=26;}else if(i==pNN)sw("Learned correction","learned");
   else{p.name=KNOB[i-pKnob];p.symbol=String("k")+String(int(i-pKnob));p.ranges.max=10;}}
  static bool global(int k){return k==pIn||k==pQual||k==pMud||k==pRoom||k==pMix||(k>=pLoCut&&k<=pDbu);}
  float getParameterValue(uint32_t i)const override{return i<pCount?v[i]:pk[i-pCount];}
- void setParameterValue(uint32_t i,float x)override{if(i>=pCount||v[i]==x)return;v[i]=x;if(i==pCab||i==pMicB||i==pBlend||i==pPhase)kern=true;else if(i!=pIn&&i!=pOut&&i!=pMud&&i!=pRoom&&i!=pMix&&i<pLoCut)dirty=true;}
+ void setParameterValue(uint32_t i,float x)override{if(i>=pCount||v[i]==x)return;v[i]=x;if(i==pCab||i==pMicB||i==pBlend||i==pPhase)kern=true;else if(i!=pIn&&i!=pOut&&i!=pMud&&i!=pRoom&&i!=pMix&&(i<pLoCut||i==pNN))dirty=true;}
  void initProgramName(uint32_t i,String&n)override{n=PRE[i].n;}
  void loadProgram(uint32_t i)override{for(int k=0;k<pCount;k++)if(!global(k))v[k]=PRE[i].v[k];dirty=true;kern=true;}
  void initState(uint32_t i,State&s)override{s.key=i?"cab2":"cab";s.label=i?"Second mic impulse response":"Cab impulse response";s.defaultValue="";s.hints=kStateIsFilenamePath;}
@@ -142,7 +142,7 @@ protected:
  // 0 dBFS is 4.36 V peak inside the amp, which is 12 dBu
  double inGain()const{return std::pow(10.,(v[pIn]+v[pDbu]-12)/20);} double outGain()const{return std::pow(10.,v[pOut]/20)*.4;}
  // everything that changes the circuit's shape, and so needs a new bias point
- static void signature(std::vector<int>&o,const float*v){o.clear();for(int i=0;i<=pBoost;i++)o.push_back(int(v[i]+.5f));o.push_back(int(v[pQual]+.5f));o.push_back(int(v[pVb]));o.push_back(int(v[pHf]));for(int i=0;i<=8;i++)o.push_back(int(v[pVal+i]+.5f));}
+ static void signature(std::vector<int>&o,const float*v){o.clear();for(int i=0;i<=pBoost;i++)o.push_back(int(v[i]+.5f));o.push_back(int(v[pQual]+.5f));o.push_back(int(v[pVb]));o.push_back(int(v[pHf]));o.push_back(int(v[pNN]+.5f));for(int i=0;i<=8;i++)o.push_back(int(v[pVal+i]+.5f));}
  void work(){while(!quit){{std::unique_lock<std::mutex>l(jm);jc.wait_for(l,std::chrono::milliseconds(25),[this]{return quit||job==1;});}if(quit)return;if(job!=1)continue;
 #if defined(__SSE2__)
    _mm_setcsr(_mm_getcsr()|0x8040);

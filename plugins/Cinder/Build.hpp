@@ -3,7 +3,7 @@
 #include "Tables.h"
 #include <algorithm>
 #include <cmath>
-enum{pTube=0,pNet=8,pStack=15,pPos,pFollow,pMaster,pPower,pEQ,pBoost,pGate,pCab,pMix,pIn,pOut,pQual,pVb,pMud,pKnob,pVal=pKnob+NK,pPV=pVal+8,pTrim,pRoom,pHf,pMicB,pBlend,pPhase,pLoCut,pHiCut,pChug,pDbu,pCount,pInPk=pCount,pOutPk,pGR,pAll};
+enum{pTube=0,pNet=8,pStack=15,pPos,pFollow,pMaster,pPower,pEQ,pBoost,pGate,pCab,pMix,pIn,pOut,pQual,pVb,pMud,pKnob,pVal=pKnob+NK,pPV=pVal+8,pTrim,pRoom,pHf,pMicB,pBlend,pPhase,pLoCut,pHiCut,pChug,pDbu,pNN,pCount,pInPk=pCount,pOutPk,pGR,pAll};
 struct Build{
  double*c;int n;const float*v;
  int iv(int i)const{return int(v[i]+.5f);} double K(int k)const{return v[pKnob+k]/10.;} static double aud(double x){return (std::pow(10.,2*x)-1)/99;}
@@ -37,7 +37,9 @@ struct Build{
   for(int j=0;j<na;j++){int i=act[j];const TubeP&t=TUBEP[iv(pTube+i)-1];const int ty=type(i);cg=120e-12*(.2+.8*TMU[ty]);if(!j){tube(t,v[pVb]*.93,ty);ns++;ne=0;R(1,3,34e3);R(3,0,1e6);cur=3;grid();}
    else{bool here=i==at&&st.kind;if(here&&fo&&st.kind==1){follow(TUBEP[iv(pTube+act[j-1])-1]);ns++;}tube(t,v[pVb],ty,j==na-1?double(v[pHf]):0);ns++;const NetP&q=NETP[iv(pNet+i-1)];net(q.e,q.c,here?&st:nullptr);grid();}}
   if(fo&&at<0){follow(TUBEP[iv(pTube+act[na-1])-1]);ns++;}
-  const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;return true;}
+  const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;c[55]=v[pNN]>.5f&&trained(v)?1:0;return true;}
+ // the learned correction fits one circuit, see trained() in parts.js
+ static bool trained(const float*v){auto q=[&](int i){return int(v[i]+.5f);};for(int i=0;i<8;i++){if(q(pTube+i)!=(i<4?JVT[i]:0))return false;if(i&&i<4&&q(pNet+i-1)!=JVN[i-1])return false;if(i<4&&q(pVal+i)>1)return false;}return q(pFollow)&&!q(pPos)&&STACKP[q(pStack)].kind==1&&q(pHf)==0&&q(pVb)==360;}
  // which knobs do anything in this build, in panel order
  int knobs(const float*vals,int*o){v=vals;resolve();bool u[NK]={};const StackP&st=STACKP[iv(pStack)];const PowP&w=POWP[iv(pPower)];int bo=iv(pBoost);
   if(bo){u[K_Boost_level]=true;if(BTYPE[bo]==1||BTYPE[bo]==4)u[K_Boost_drive]=u[K_Boost_tone]=true;}

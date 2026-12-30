@@ -10,6 +10,7 @@ Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power am
 
 - **3 Cinder amps** built from the best parts of the others: *Ultimate* (tight, high gain), *Tar* (doom), *Flare* (lead)
 - **20 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall, Powerball and JVM410H, plus a boosted 5150 matched to a real one
+- **A learned correction** for the JVM410H: a small neural network inside the preamp that adds only what the circuit misses, with every knob still a real part
 - **Pedals:** 808 overdrive, treble booster, clean boost, HM-2 style chainsaw, noise gate
 - **Valve types** for every socket, with Bias and Sag
 - **Cabs:** six real 4x12 recordings, three approximations, or your own impulse response. Blend two microphones and flip the phase
@@ -61,6 +62,8 @@ guitar > gate > pedal > valve stages and networks > tone stack > phase inverter 
 - **The power amp** is one coupled circuit, including the speaker's impedance, negative feedback and supply sag.
 - **Aliasing** is held down by re-solving fast edges in up to 8 finer steps, on top of 2x, 4x or 8x oversampling.
 
+- **The learned correction** (JVM410H only) reads the guitar and the voltage at each valve, and adds a few volts after the last valve, ahead of the tone controls. It runs at 192 kHz to keep false notes down.
+
 One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to WebAssembly for the page and is converted to C++ for the plugin, so both sound the same.
 
 ## How good is it?
@@ -72,9 +75,10 @@ One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to W
 | Tone, whole amp, 8 unseen tone settings | within 0.25 to 0.8 dB |
 | Tone controls alone, straight from the drawing | 0.9 dB, or 0.7 dB with measured pot curves |
 | Power amp alone, waveform error | about -28 dB |
-| Whole amp, waveform error | -6 to -13 dB, 0.14 on average |
+| Preamp, waveform error, circuit alone | 0.144 on average |
+| Preamp, waveform error, with the learned correction | **0.032** on average |
 
-The best published neural model of the same amp reaches 0.023 on that last test, so a trained network still copies the exact waveform better. This is a circuit you can open and change.
+For scale, the best published neural model of this amp reports 0.023 on unseen settings, trained at three tone settings. Trained at one, as here, it reports 0.048. Those figures cover the whole amp and are computed on other clips, so compare them loosely.
 
 **Against captures.** The boosted 5150 was scored against a capture of a real one on two riffs it was not tuned on, next to captures of five other real amps:
 
@@ -101,7 +105,7 @@ There are no listening tests yet. Several other presets use representative value
 | `web/` | The page |
 | `plugins/Cinder/` | Plugin source. `Engine.hpp`, `Tables.h`, `Cabs.h` and `Images.h` are generated, don't edit them |
 | `render/` | Blender scripts for the artwork. `surf.py` holds the procedural metal and paint |
-| `research/` | Measurement scripts. Many need amp captures that are not included |
+| `research/` | Measurement and training scripts. Many need amp recordings or captures that are not included |
 | `docs/` | Research and lab notes |
 
 ## Build the plugin
@@ -145,6 +149,7 @@ Third-party material in this repository:
 | `web/di_chug.wav`, `di_doom.wav`, `di_groove.wav`, `di_thrash.wav` | [Automated-GuitarAmpModelling](https://github.com/GuitarML/Automated-GuitarAmpModelling), cut, aligned and double-tracked | GPL v3, text in `licences/GPL-3.0.txt` |
 | `web/ref_5150.wav` | The chug riff through a Helga B capture from [NAM_models](https://github.com/pelennor2170/NAM_models) | GPL v3, same text |
 | `web/di_jvm.wav`, `ref_jvm.wav` | [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) by Miklánek, Wright, Välimäki and Schimmel, cut and resampled | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `engine/jvm_net.h`, `plugins/Cinder/JvmNet.h`, `research/hybrid/weights.pt` | Weights trained on the Marshall JVM 410H Dataset, as above | Trained on CC BY 4.0 material |
 | `web/di_chords.wav`, `di_rhythm.wav`, `di_lead.wav`, `render/measuring_riff.wav` | [Guitar-TECHS](https://zenodo.org/records/14963133) by Pedroza, Taheri, Abreu, Corey and Roman, edited | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `web/c412.wav`, `v30.wav`, `v30b.wav`, `v30p.wav`, `dv77.wav`, `e606.wav` | Emerald Pack and Brutal IR Pack by Bastian Karschewski, [Jester Dyne Productions](https://jester-dyne-productions.com), resampled and trimmed | CC0 |
 | `render/fonts/`, `plugins/Cinder/Font.h` | Sofia Sans Semi Condensed, UnifrakturCook | SIL OFL 1.1, text in `LICENSES.txt` |
