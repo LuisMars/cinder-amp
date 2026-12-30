@@ -2,6 +2,8 @@
 
 **A modular metal amp you can take apart.** Swap the valves, the networks between them, the tone stack, the power amp, the pedal and the cab, and hear what each one does. It runs in a browser and as a VST3 or CLAP plugin.
 
+**[Play it in your browser](https://luismars.github.io/cinder-amp/play/)** or [read how it was made](https://luismars.github.io/cinder-amp/).
+
 ![The Cinder amp](docs/images/amp.png)
 
 Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power amp. It works because nothing here is a preset curve: each valve, coupling capacitor and tone control is solved as part of the circuit, for every sample.
@@ -107,6 +109,7 @@ There are no listening tests yet. Several other presets use representative value
 | `render/` | Blender scripts for the artwork. `surf.py` holds the procedural metal and paint |
 | `research/` | Measurement and training scripts. Many need amp recordings or captures that are not included |
 | `docs/` | Research and lab notes |
+| `pages/` | The website. The `gh-pages` branch holds it, with `web/` copied to `play/` |
 
 ## Build the plugin
 
