@@ -1,4 +1,4 @@
-CINDER MODULAR AMP 1.9
+CINDER MODULAR AMP 2.0
 
 WINDOWS (64-bit)
   VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
@@ -27,7 +27,15 @@ USE
   gives the amp the voltage your guitar really makes. If you do not know it, leave it at 12.
   Input trim: aim for DI peaks around -12 to -6 dBFS. With Interface level at 12, 0 dBFS is 4.4 V at the amp input.
   Quality 2x saves CPU, 4x is the default, 8x is for final renders. 2x is now close to what 4x was.
-  The Mark IIC+, Friedman and DSL are the heaviest amps. Use 2x if they crackle.
+  The Mark IIC+, Friedman and DSL are the heaviest amps, with Cinder Ultimate and the 5150.
+  Use 2x if they crackle, or a bigger buffer. Turning the learned correction off also helps.
+
+NEW IN 2.0
+  Peavey 5150: checked against 41 captures of a real 6505 at known knob settings, and given its own learned correction.
+  Cinder Ultimate: rebuilt on that measured preamp with a Powerball power amp. The old one is gone, so songs that load the
+  preset by name will sound different. Saved projects keep their own settings.
+  Every amp: the simulated speaker load now has the values of a real reactive load. Small change in lows and highs.
+  If a saved song used the old 5150, check it: its tone stack and power amp changed.
 
 NEW IN 1.9
   Learned correction, JVM410H only: a small neural network inside the preamp adds what the circuit misses. It was

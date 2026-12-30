@@ -17,6 +17,7 @@ void*memcpy(void*d,const void*s,unsigned long n){char*a=d;const char*b=s;while(n
 #include <string.h>
 #endif
 #include "jvm_net.h"
+#include "p65_net.h"
 typedef union{double d;unsigned long long u;}DU;
 static inline double ex(double x){if(x<-700)return 0;if(x>700)x=700;double k=__builtin_floor(x*1.4426950408889634+.5);
  double r=x-k*0.6931471805599453;double p=1+r*(1+r*(.5+r*(1./6+r*(1./24+r*(1./120+r*(1./720+r*(1./5040+r*(1./40320+r/362880))))))));
@@ -65,8 +66,9 @@ static inline void netcommit(Net*n,double vin,double ig){double o[NC];int c=n->n
 typedef struct{double Rk,Ck,Rp,Cp,Vb;int cf;const Tube*t;double vck,vcp,k,p,g;}Stage;
 static int bad;static Stage S[MAXS];static Net W[MAXS+1];static int ns;static double MM[3][MAXS+1][NC+2][NC+2]; // networks at the base step, a quarter and a sixteenth
 static inline void level(int l){for(int i=0;i<=ns;i++)W[i].M=MM[l][i];}
+static double nadd[MAXS]; // correction volts at each grid
 static inline double step(int j,double vin,double dt){Stage*s=S+j;Net*in=W+j;const Net*out=W+j+1;
- double a=in->M[0][0]*vin+nethist(in,0),rg=in->M[0][in->nc+1]; // vg = a + rg*ig (rg<0)
+ double a=in->M[0][0]*vin+nethist(in,0)+nadd[j],rg=in->M[0][in->nc+1]; // vg = a + rg*ig (rg<0)
  // load on the plate (or cathode, for a follower): the next network, linearised around its last grid current
  double Y=0,I=0; if(!(j+1<ns&&S[j+1].cf)){int c=out->nc;double rg2=out->M[0][c+1],b=out->M[1][c+1],h0=nethist(out,0),f=1/(1-rg2*out->gd);
   double ig0=(out->ig+out->gd*(h0-out->vg))*f; Y=out->M[1][0]+b*out->gd*out->M[0][0]*f; I=nethist(out,1)+b*ig0;}
@@ -105,9 +107,9 @@ static inline void gridi(const Pen*m,double n,double vg,double*ig,double*gd){dou
 static struct{int pi,cb;const Tube*t;const Pen*v;double n,B0,Rt,Rk,R1,R2,Cc,nr,vo,Rn,Ra,Rb,Cp,Gcut,Rr,Cr,Rsup,Rg,Rs,bias,Rko,Lp,Le,Re,Gt,Lt,Ct,Bpi; // circuit
  double k,p1,p2,dk,d1,d2,dV,dg[2],vg[2],ig[2],gd[2],Ta,Na,V,B,Vs,Vk,vs,dvs,sl,sd[2],Csh,s[11],u[11];}X; // s: companion state of every capacitor and inductor, u: its true voltage or current
 static void powerset(int keep){const double*c=cfgbuf()+24;X.pi=(int)c[0];X.t=TB+(int)c[1];X.v=PT+(int)c[2];X.n=c[3];X.B0=c[4];X.Rt=c[6];X.Rk=c[7];X.R1=c[8];X.R2=c[9];X.Cc=c[10];X.nr=sqrt(c[11]/c[12]);X.vo=sqrt(2*c[13]*c[12]);
- X.Rn=c[14];double pr=c[16]<0?0:c[16];X.Ra=c[15]*(1-pr)+30;X.Rb=c[15]*pr+30;X.Cp=c[16]<0?1e-15:.1e-6;X.cb=c[17]>0;X.Rr=c[19]*c[20]+1;X.Cr=c[19]>0?4.7e-9:1;X.Rsup=c[21]*(.15+1.7*c[22]);X.Rg=c[23];X.Rs=5600/X.n;X.Bpi=25;
+ X.Rn=c[14];double pr=c[16]<0?0:c[16];X.Ra=c[15]*(1-pr)+30;X.Rb=c[15]*pr+30;X.Cp=c[16]<0?1e-15:c[25]>0?c[25]:.1e-6;X.cb=c[17]>0;X.Rr=c[19]*c[20]+1;X.Cr=c[19]>0?(c[26]>0?c[26]:4.7e-9):1;X.Rsup=c[21]*(.15+1.7*c[22]);X.Rg=c[23];X.Rs=5600/X.n;X.Bpi=25;
  X.Gcut=c[18]<0?0:250e3*(1-c[18])*(1-c[18])+300;
- double Z=c[12];X.Re=.8*Z;X.Le=.06e-3*Z;double w0=6.2832*c[24];X.Gt=1/(5.5*Z);X.Ct=2.6/(5.5*Z)/w0;X.Lt=1/(w0*w0*X.Ct);X.Lp=c[11]/(6.2832*14);X.Csh=1/(6.2832*28e3*c[11]);
+ double Z=c[12];X.Re=1*Z;X.Le=.0875e-3*Z;double w0=6.2832*c[24];X.Gt=1/(2.2*Z);X.Ct=1/(w0*.777*Z);X.Lt=.777*Z/w0;X.Lp=c[11]/(6.2832*(c[27]>0?c[27]:14));X.Csh=1/(6.2832*(c[28]>0?c[28]:28e3)*c[11]);
  // idle point: a fraction of the valve's rated plate dissipation, as a tech would set it
  double I=c[5]*X.v->pmax/X.B0*X.n,lo=-120,hi=0,ip,g,s;for(int i=0;i<40;i++){double m=(lo+hi)/2;pent(X.v,X.n,m,X.B0-10,X.B0,&ip,&g,&s);if(ip>I)hi=m;else lo=m;}pent(X.v,X.n,lo,X.B0-10,X.B0,&ip,&g,&s);
  if(X.cb){X.bias=0;X.Rko=-lo/(2*(ip+s));}else X.bias=lo;
@@ -166,7 +168,7 @@ static double chain(double v,double dt);
 // The mean is weighted by a triangle two samples wide (second order), which puts deep notches where images would fold down.
 static double b1_,b2_;
 // the correction runs through its own copy of the tone network, so it cannot disturb the valves it is computed from
-static Net WC;static double corr(double v){Net*o=&WC;o->M=MM[0][ns];o->nc=W[ns].nc;double y=o->M[0][0]*v+nethist(o,0);netcommit(o,v,0);return y;}
+static int nnon,nni,nnj;static Net WC;static double corr(double v){Net*o=&WC;o->M=MM[0][nnj];o->nc=W[nnj].nc;double y=o->M[0][0]*v+nethist(o,0);netcommit(o,v,0);return y;}
 static void rescale(double q){for(int i=0;i<ns;i++){Stage*s=S+i;double x=s->Vb-s->p;s->vck=s->k+(s->vck-s->k)*q;s->vcp=x+(s->vcp-x)*q;}for(int i=0;i<=ns;i++)for(int j=0;j<W[i].nc;j++)W[i].v[j]=W[i].u[j]+(W[i].v[j]-W[i].u[j])*q;}
 static double fine(double v){static Stage S0[MAXS];static double B[MAXS+1][NC+3],U[MAXS+1][NC];for(int i=0;i<ns;i++)S0[i]=S[i];for(int i=0;i<=ns;i++){double*b=B[i];Net*n=W+i;for(int j=0;j<n->nc;j++){b[j]=n->v[j];U[i][j]=n->u[j];}b[NC]=n->ig;b[NC+1]=n->gd;b[NC+2]=n->vg;}
  double y=chain(v,DT),J=0,o;for(int i=0;i<ns;i++){double d=fabs(S[i].p-S0[i].p);if(d>J)J=d;}
@@ -177,23 +179,23 @@ static double fine(double v){static Stage S0[MAXS];static double B[MAXS+1][NC+3]
 // It is trained for one circuit. The tone controls, power amp and everything after it stay solved parts.
 #define NL 10
 #define NH 12
-#define NI 6
+#define NI 8
 // Every bend it makes creates harmonics, so it runs R times per sample with its look-back stretched R times. That is the
 // same filter with its images moved up out of the way, and it needs no other weights.
-static int nnon,nnp,nnR,nnw,nnc,nnd,nnq;static float nh[16<<NL][NH]; // one ring per layer, 16<<l long
+static int nnp,nnR,nnw,nnc,nnd,nnq;static float nh[16<<NL][NH]; // one ring per layer, 16<<l long
 #define RING(l,i) nh[(16<<(l))+(((i))&((16<<(l))-1))]
 static double ne0,ne1,ne_,nx_,nz[MAXS],nacc[MAXS],nq[64];
 static inline float ftanh(float x){if(x>4.97f)return 1;if(x<-4.97f)return -1;float q=x*x;return x*(135135+q*(17325+q*(378+q)))/(135135+q*(62370+q*(3150+q*28)));}
-static float nnrun(const float*c){const float*w=NNW;float h[NH],S_[NH]={0};
+static float nnrun(const float*c){const float*w=nnon==2?NNW2:NNW;float h[NH],S_[NH]={0};
 #define DENSE(o,no,i_,ni,bias) {for(int a=0;a<no;a++)o[a]=0;for(int b=0;b<ni;b++){const float q=i_[b];for(int a=0;a<no;a++)o[a]+=q*w[b*no+a];}w+=no*ni;if(bias){for(int a=0;a<no;a++)o[a]+=w[a];w+=no;}}
- DENSE(h,NH,c,NI,1)
+ DENSE(h,NH,c,nni,1)
  for(int l=0;l<NL;l++){int d=nnR<<l;float*H=RING(l,nnp);for(int a=0;a<NH;a++)H[a]=h[a];float g[2*NH],t[2*NH],z[NH],r[NH];const float*x[3]={RING(l,nnp-2*d),RING(l,nnp-d),H};
   for(int a=0;a<2*NH;a++)g[a]=0;for(int j=0;j<3;j++){for(int b=0;b<NH;b++){const float q=x[j][b];for(int a=0;a<2*NH;a++)g[a]+=q*w[b*2*NH+a];}w+=2*NH*NH;}for(int a=0;a<2*NH;a++)g[a]+=w[a];w+=2*NH;
-  DENSE(t,2*NH,c,NI,0) for(int a=0;a<NH;a++)z[a]=ftanh(g[a]+t[a])*(.5f+.5f*ftanh(.5f*(g[NH+a]+t[NH+a])));
+  DENSE(t,2*NH,c,nni,0) for(int a=0;a<NH;a++)z[a]=ftanh(g[a]+t[a])*(.5f+.5f*ftanh(.5f*(g[NH+a]+t[NH+a])));
   DENSE(r,NH,z,NH,1) for(int a=0;a<NH;a++)h[a]+=r[a];DENSE(r,NH,z,NH,0) for(int a=0;a<NH;a++)S_[a]+=r[a];}
  float p[NH];for(int a=0;a<NH;a++)S_[a]=ftanh(S_[a]);DENSE(p,NH,S_,NH,1) for(int a=0;a<NH;a++)p[a]=ftanh(p[a]);float o=w[NH];for(int a=0;a<NH;a++)o+=p[a]*w[a];nnp++;return o;}
-static void nnstep(double x){static const float sc[5]={1/1.4f,1/21.f,1/28.f,1/63.f,1/45.5f};nx_+=x;for(int k=0;k<ns;k++)nacc[k]+=S[k].cf?S[k].k:S[k].p;
- if(++nnc>=nnw){float c[NI];c[0]=(float)(nx_/nnw*(8/4.36));nx_=0;for(int k=0;k<5;k++){c[1+k]=(float)(nacc[k]/nnw-nz[k])*sc[k];nacc[k]=0;}nnc=0;ne0=ne1;ne1=30*nnrun(c);}
+static void nnstep(double x){static const float sc[2][7]={{1/1.4f,1/21.f,1/28.f,1/63.f,1/45.5f},SC2};nx_+=x;for(int k=0;k<nni-1;k++)nacc[k]+=S[k].cf?S[k].k:S[k].p;
+ if(++nnc>=nnw){float c[NI];c[0]=(float)(nx_/nnw*(8/4.36));nx_=0;for(int k=0;k<nni-1;k++){c[1+k]=(float)(nacc[k]/nnw-nz[k])*sc[nnon-1][k];nacc[k]=0;}nnc=0;ne0=ne1;ne1=30*nnrun(c);}
  nq[nnq&63]=ne0+(ne1-ne0)*(nnc+1)/nnw;ne_=nq[(nnq-nnd)&63];nnq++;}
 static double chain(double v,double dt){for(int j=0;j<ns;j++)v=step(j,v,dt);Net*o=W+ns;double y=o->M[0][0]*v+nethist(o,0);netcommit(o,v,0);return y;}
 static void nets(double dt,int keep,int l){level(l);const double*c=cfgbuf()+64;for(int i=0;i<=ns;i++){if(i<ns)c+=7;int n=(int)*c++;double v[NC],u[NC],s[4];if(keep){memcpy(v,W[i].v,sizeof v);memcpy(u,W[i].u,sizeof u);s[0]=W[i].ig;s[1]=W[i].gd;s[2]=W[i].vg;}
@@ -215,7 +217,7 @@ EXPORT(init) int init(double fs){const double*c=cfgbuf();OS=(int)c[0];ns=(int)c[
 
  int L=TAPS*OS;double sum=0;for(int i=0;i<L;i++){double x=(i-(L-1)/2.)/OS,h=(fabs(x)<1e-9?1:sn(3.141592653589793*.94*x)/(3.141592653589793*.94*x)),u=6.283185307179586*(i+.5)/L;
   h*=.35875-.48829*cs(u)+.14128*cs(2*u)-.01168*cs(3*u);kn[i]=h;sum+=h;}
- for(int i=0;i<L;i++)kn[i]/=sum;{double a=pw==3?1./6:1./12;for(int i=0;i<L;i++)kd[i]=kn[i]*(1+2*a)-a*((i?kn[i-1]:0)+(i<L-1?kn[i+1]:0));}memset(ub,0,sizeof ub);{for(int k=0;k<ns;k++)nz[k]=S[k].cf?S[k].k:S[k].p;memset(nh,0,sizeof nh);nnp=nnc=nnq=0;nx_=0;memset(nacc,0,sizeof nacc);memset(nq,0,sizeof nq);memset(&WC,0,sizeof WC);ne0=ne1=ne_=0;nnon=c[55]>0&&ns==5;{double t=fs*OS;int r=(int)(c[56]>0?c[56]:4);nnw=(int)(t/(48000.*r)+.5);if(nnw<1)nnw=1;nnR=(int)(t/nnw/48000+.5);if(nnR<1)nnR=1;if(nnR>4)nnR=4;double full=t/48000;nnd=(int)(1.5*(full-nnw)+.5);if(nnd>60)nnd=60;}}memset(db,0,sizeof db);ui=di_=0;return ns;}
+ for(int i=0;i<L;i++)kn[i]/=sum;{double a=pw==3?1./6:1./12;for(int i=0;i<L;i++)kd[i]=kn[i]*(1+2*a)-a*((i?kn[i-1]:0)+(i<L-1?kn[i+1]:0));}memset(ub,0,sizeof ub);{for(int k=0;k<ns;k++)nz[k]=S[k].cf?S[k].k:S[k].p;memset(nh,0,sizeof nh);nnp=nnc=nnq=0;nx_=0;memset(nacc,0,sizeof nacc);memset(nq,0,sizeof nq);memset(&WC,0,sizeof WC);ne0=ne1=ne_=0;nnon=(int)c[55];if((nnon==1&&ns!=5)||(nnon==2&&ns!=7)||nnon>2)nnon=0;nni=nnon==2?7:6;nnj=nnon==2?6:ns;memset(nadd,0,sizeof nadd);{double t=fs*OS;int r=(int)(c[56]>0?c[56]:nnon==2&&OS<8?2:4);nnw=(int)(t/(48000.*r)+.5);if(nnw<1)nnw=1;nnR=(int)(t/nnw/48000+.5);if(nnR<1)nnR=1;if(nnR>4)nnR=4;double full=t/48000;nnd=(int)(1.5*(full-nnw)+.5);if(nnd>60)nnd=60;}}memset(db,0,sizeof db);ui=di_=0;return ns;}
 EXPORT(update) void update(void){nets(DT/4,1,1);nets(DT/8,1,2);nets(DT,1,0);filters(1/DT);}
 // ---- pedal in front. 1: overdrive with a diode pair in the op-amp feedback loop (4.7k, 47 nF, 51k + 500k, 51 pF, then 1k / 220 nF and an active tone control)
 
@@ -233,7 +235,7 @@ static inline double boost(double x){if(!bt)return x;double*z=Q.s;
  w=sfilt(w,z+2,220*1e-9*(1000+Rh),220*1e-9*Rh);w=sfilt(w,z+3,220*1e-9*Rlo,220*1e-9*(Rlo+1000));return w*bl;}
 static double pfine(double v){double V0=X.V;static __typeof__(X) Y;Y=X;double y=power(v,DT),J=fabs(X.V-V0),o;if(J<25){double B1=py_/6+y/3;o=b2_+.5*(py_+y)-B1;b2_=B1;py_=y;pv_=v;return o;}
  X=Y;int m=J<120?4:8;for(int i=0;i<11;i++)X.s[i]=X.u[i]+(X.s[i]-X.u[i])/m;double a=0,B1=0,q=py_;for(int i=1;i<=m;i++){y=power(pv_+(v-pv_)*i/m,DT/m);a+=.5*(q+y);B1+=(i-1)*.5*(q+y)+q/6+y/3;q=y;}for(int i=0;i<11;i++)X.s[i]=X.u[i]+(X.s[i]-X.u[i])*m;py_=y;pv_=v;a/=m;B1/=m*m;o=b2_+a-B1;b2_=B1;return o;}
-static inline double core(double v){double w=fine(boost(v))-c0;if(nnon)w+=corr(ne_);int i=0;for(;i<nf0;i++)w=qf(F+i,w);
+static inline double core(double v){if(nnon==2)nadd[nnj]=corr(ne_);double w=fine(boost(v))-c0;if(nnon==1)w+=corr(ne_);int i=0;for(;i<nf0;i++)w=qf(F+i,w);
  if(pw==3)w=pfine(w);else if(pw){double a=w*clip+asym;w=pw==2?a/sqrt(sqrt(1+a*a*a*a)):th(a);}else w*=clip;for(;i<nf1;i++)w=qf(F+i,w);return w*og;}
 // probe>=0 writes that stage's plate voltage instead (CF: cathode)
 EXPORT(process) void process(float*x,int n,int probe){int L=TAPS*OS;

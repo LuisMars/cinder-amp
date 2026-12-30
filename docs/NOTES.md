@@ -4,6 +4,47 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## 2.0: a second real amp at known settings
+
+The 6505 pack by OutmodedElectronics (TONE3000) has 101 captures with every knob position in the file name. 41 are the plain lead channel. They were made with a DIYRE reamp box and a Suhr reactive load, at 11.5 dBu. The files are not in this repository.
+
+**The circuit, blind.** Tone was 4.3 dB off, but nearly all of that was one constant shape. The knobs themselves behaved to within 0.7 dB. After entering the known load and fitting the feedback and tone stack values, the error was 0.64 dB on three tone settings kept out of the fit.
+
+**The speaker load.** The old model had a bass resonance about three times too wide and too little inductance. All amps now use the values of the reactive load. With the knobs refitted, the tone error against captures of other amps moved little:
+
+| Capture | Before | After |
+|---|---|---|
+| JCM2000, gain 6 | 1.05 dB | 1.04 dB |
+| JCM2000, gain 8 | 0.87 | 0.87 |
+| Mark IV | 1.11 | 1.22 |
+| Twin | 0.82 | 0.74 |
+| AC15 against our AC30 | 7.44 | 6.30 |
+| JVM410H | 2.36 | 1.92 |
+| Jet City against our SLO | 0.88 | 0.82 |
+| 5152 against our 5150, whose circuit also changed | 1.08 | 1.42 |
+
+Six of eight are equal or better, two are worse. It is a correction to the physics, not a jump in sound. The JVM410H preset needed Resonance at 3 instead of 1.5 after the change. Its tone error on the page's recording is now 0.31 dB, from 0.54.
+
+**A delay hiding in the captures.** The first network lost 3 to 4 dB above 2.5 kHz. The cause: each capture carries its own latency, anywhere from 9 to 25 samples, and one shared value had been used. Averaged over files, the highs blur and the network learns to turn them down. Measuring the delay for each capture fixed the highs and cut the error from 0.061 to 0.031.
+
+**A pedal in front.** Trained on plain guitar only, the network was poor behind an overdrive (0.2 to 0.3). Playing simulated 808 signals through the same captures for training brought that to 0.09.
+
+**One network for every amp?** A shared network was built that is told the part values of each valve and generates its own input weights from them. Trained on one amp and tested on the other (these runs used the single shared delay, so read them as a direction):
+
+| Trained on | Error on the 6505 | Error on the JVM410H |
+|---|---|---|
+| Nothing, circuit only | 0.255 | 0.039 to 0.142 |
+| JVM410H | 0.220 | 0.011 to 0.039 |
+| 6505 | 0.059 | 0.61 to 0.77 |
+
+From the JVM410H to the 6505 it helps a little. The other way it ruins the amp. Two amps are not enough for a network to learn what part values mean, so each amp keeps its own.
+
+**Cinder Ultimate** now uses the whole measured 5150 preamp with its correction, a Powerball power amp and the graphic EQ. Tar and Flare were scored too and left alone.
+
+**Cost.** The network runs at 96 kHz on the 5150 (192 at 8x quality). False notes stay 40 dB down or more. Cinder Ultimate needs about 0.8 of one core on the slow test machine at 4x, up from 0.7 for the circuit alone.
+
+**Tried and dropped.** A loss on third-octave balance (worse waveform, little gain in tone). A shelf after the network to restore highs (unnecessary once the delays were right).
+
 ## Version 1.9
 
 The question: where does a neural network earn its place in a circuit model?

@@ -8,6 +8,7 @@ struct Build{
  double*c;int n;const float*v;
  int iv(int i)const{return int(v[i]+.5f);} double K(int k)const{return v[pKnob+k]/10.;} static double aud(double x){return (std::pow(10.,2*x)-1)/99;}
  // pot curves measured on a real amp, see bend() and bassPot() in parts.js
+ static double lawf(double a,double x){return (std::exp(a*x)-1)/(std::exp(a)-1);}
  static double bend(double a,double x){return .5+.5*std::tanh(a*(2*x-1))/std::tanh(a);} static double bassPot(double x){return (std::exp(3.7*x)-1)/(std::exp(3.7)-1);}
  int act[8],na,at;
  void resolve(){na=0;for(int i=0;i<8;i++)if(iv(pTube+i))act[na++]=i;at=-1;int p=iv(pPos);if(p>0)for(int j=1;j<na;j++)if(act[j]>=p){at=act[j];break;}}
@@ -32,14 +33,15 @@ struct Build{
   std::fill(c,c+64,0.);const int kn=w.kn;const bool tr=iv(pTrim),sh=w.sf>0;double deep=kn&2?K(K_Resonance):kn&4?K(K_Deep):kn&8?K(K_Depth_punch):0;
   c[0]=os;c[2]=w.v<0?0:3;c[3]=40;c[5]=sh?w.sd*K(K_Presence):0;c[6]=sh?w.sf:3000;c[16]=1;
   if(iv(pEQ))for(int i=0;i<5;i++)c[11+i]=(K(K_80_Hz+i)-.5)*24;c[17]=BTYPE[bo];c[18]=aud(K(K_Boost_drive));c[19]=K(K_Boost_tone);c[20]=BTYPE[bo]==3?K(K_Boost_level):std::pow(K(K_Boost_level),1.5);c[21]=iv(pGate)?std::pow(10.,(-84+44*K(K_Gate))/20):0;
-  if(w.v>=0){const double q[25]={w.pi,w.pt,double(iv(pPV)?iv(pPV)-1:w.v),w.per,w.B,w.id*(tr?.4+1.2*K(K_Bias):1),w.Rt,w.Rk,w.R1,w.R2,w.Cc,w.Ra,w.Z,w.W,w.nf,w.Rf,(kn&1)&&!sh?K(K_Presence):-1,w.cb,kn&16?K(K_Cut):-1,w.rs,aud(deep),w.sag,tr?K(K_Sag):.5,w.Rg,w.sp};std::copy(q,q+25,c+24);}
+  if(w.v>=0){const double q[29]={w.pi,w.pt,double(iv(pPV)?iv(pPV)-1:w.v),w.per,w.B,w.id*(tr?.4+1.2*K(K_Bias):1),w.Rt,w.Rk,w.R1,w.R2,w.Cc,w.Ra,w.Z,w.W,w.nf,w.Rf,(kn&1)&&!sh?(w.pl!=0?lawf(w.pl,K(K_Presence)):K(K_Presence)):-1,w.cb,kn&16?K(K_Cut):-1,w.rs,w.dl!=0?lawf(w.dl,deep):aud(deep),w.sag,tr?K(K_Sag):.5,w.Rg,w.sp,w.Cp,w.Cr,w.Lp,w.Csh};std::copy(q,q+29,c+24);}
   n=64;int ns=0;bool fo=iv(pFollow);
   for(int j=0;j<na;j++){int i=act[j];const TubeP&t=TUBEP[iv(pTube+i)-1];const int ty=type(i);cg=120e-12*(.2+.8*TMU[ty]);if(!j){tube(t,v[pVb]*.93,ty);ns++;ne=0;R(1,3,34e3);R(3,0,1e6);cur=3;grid();}
    else{bool here=i==at&&st.kind;if(here&&fo&&st.kind==1){follow(TUBEP[iv(pTube+act[j-1])-1]);ns++;}tube(t,v[pVb],ty,j==na-1?double(v[pHf]):0);ns++;const NetP&q=NETP[iv(pNet+i-1)];net(q.e,q.c,here?&st:nullptr);grid();}}
   if(fo&&at<0){follow(TUBEP[iv(pTube+act[na-1])-1]);ns++;}
-  const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;c[55]=v[pNN]>.5f&&trained(v)?1:0;return true;}
+  const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;c[55]=v[pNN]>.5f?trained(v):0;return true;}
  // the learned correction fits one circuit, see trained() in parts.js
- static bool trained(const float*v){auto q=[&](int i){return int(v[i]+.5f);};for(int i=0;i<8;i++){if(q(pTube+i)!=(i<4?JVT[i]:0))return false;if(i&&i<4&&q(pNet+i-1)!=JVN[i-1])return false;if(i<4&&q(pVal+i)>1)return false;}return q(pFollow)&&!q(pPos)&&STACKP[q(pStack)].kind==1&&q(pHf)==0&&q(pVb)==360;}
+ static bool like(const float*v,const int*T,const int*N,int n){auto q=[&](int i){return int(v[i]+.5f);};for(int i=0;i<8;i++){if(q(pTube+i)!=(i<n?T[i]:0))return false;if(i&&i<n&&q(pNet+i-1)!=N[i-1])return false;if(i<n&&q(pVal+i)>1)return false;}return true;}
+ static int trained(const float*v){auto q=[&](int i){return int(v[i]+.5f);};const StackP&st=STACKP[q(pStack)];if(like(v,JVT,JVN,4)&&q(pFollow)&&!q(pPos)&&st.kind==1&&q(pHf)==0&&q(pVb)==360)return 1;return like(v,PVT,PVN,7)&&!q(pFollow)&&q(pPos)==6&&q(pStack)==P5150&&q(pHf)==80&&q(pVb)==390?2:0;}
  // which knobs do anything in this build, in panel order
  int knobs(const float*vals,int*o){v=vals;resolve();bool u[NK]={};const StackP&st=STACKP[iv(pStack)];const PowP&w=POWP[iv(pPower)];int bo=iv(pBoost);
   if(bo){u[K_Boost_level]=true;if(BTYPE[bo]==1||BTYPE[bo]==4)u[K_Boost_drive]=u[K_Boost_tone]=true;}
