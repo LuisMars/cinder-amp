@@ -11,6 +11,7 @@ Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power am
 ## What's in it
 
 - **3 Cinder amps** built from the best parts of the others: *Ultimate* (tight, on a measured 5150 preamp), *Tar* (doom), *Flare* (lead)
+- **Amps grouped by maker,** with a filter for the job: tight, huge, lead or clean
 - **20 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall, Powerball and JVM410H, plus a boosted 5150 matched to a real one
 - **A learned correction** for the JVM410H and the 5150: a small neural network inside the preamp that adds only what the circuit misses, with every knob still a real part
 - **Pedals:** 808 overdrive, treble booster, clean boost, HM-2 style chainsaw, noise gate
@@ -18,13 +19,13 @@ Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power am
 - **Cabs:** six real 4x12 recordings, three approximations, or your own impulse response. Blend two microphones and flip the phase
 - **Mix tools:** low and high cut, a chug control that ducks the low mids on hard palm mutes, mud cut, room
 - **Interface level** in dBu, so the amp gets the voltage your guitar really makes
-- **Pickers that measure** what each part would do to your current amp, before you choose it
+- **Every stage explained:** its wave, its circuit, what to listen for, and the measured change each swap would make
 
 ![The pedals](docs/images/pedals.png)
 
 ## In a session
 
-![The cab page of the plugin](docs/images/plugin.png)
+![The plugin, open on the cold clipper of the preamp](docs/images/plugin.png)
 
 The plugin is tested the way a session would use it:
 
@@ -93,6 +94,10 @@ For scale, the best published neural model of this amp reports 0.023 on unseen s
 
 It also helps on a 5150 it never met. On another person's capture of a Block Letter 5150, the part of the sound no equaliser could explain drops from -11.2 to -14.3 dB. On the 6505+ and 6534+, which are different circuits, it makes things slightly worse.
 
+**The overdrive pedal against a real TS808HW.** On clips from a [dataset of 121 knob settings](https://zenodo.org/records/24165365), the pedal's wave error is about 5%, with one input level set for all clips and the loudness of each clip matched.
+
+**Weak spot.** The Mark IIC+ is only partly documented, and it differs clearly from a community model of a real one at high Drive.
+
 **Cinder Ultimate against 19 real boosted amps.** On a riff not used for tuning, its distance from the middle of the group fell from 1.14 to about 0.5 (in spreads of the group, where the real amps themselves sit between 0.45 and 1.39).
 
 **Against a capture of a boosted 5150, version 1.9.** The boosted 5150 was scored against a capture of a real one on two riffs it was not tuned on, next to captures of five other real amps:
@@ -118,7 +123,7 @@ There are no listening tests yet. Several other presets use representative value
 |---|---|
 | `engine/` | The circuit solver, every part and preset, generators and tests |
 | `web/` | The page |
-| `plugins/Cinder/` | Plugin source. `Engine.hpp`, `Tables.h`, `Cabs.h` and `Images.h` are generated, don't edit them |
+| `plugins/Cinder/` | Plugin source. `Engine.hpp`, `Tables.h`, `Guide.h`, `Cabs.h` and `Images.h` are generated, don't edit them |
 | `render/` | Blender scripts for the artwork. `surf.py` holds the procedural metal and paint |
 | `research/` | Measurement and training scripts. Many need amp recordings or captures that are not included |
 | `docs/` | Research and lab notes |

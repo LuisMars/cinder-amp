@@ -4,6 +4,58 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## 2.1: more sources, and one network for every amp
+
+The sound of the engine did not change in this version. Three questions were asked, and none of the answers earned a place in it.
+
+**Is the 808 right?** The [TS808HW dataset](https://zenodo.org/records/24165365) by Andričević, Hahn, Meisen and Tercan (CC BY 4.0) has a real pedal at 121 positions of Overdrive and Tone. One input level was fitted for all clips, and the loudness of each clip was matched. Mean waveform error on 187 clips kept out of the fit:
+
+| Pedal | Error |
+|---|---|
+| As shipped | 0.047 |
+| With knob curves fitted to the real one | 0.042 |
+| With knob curves and part values fitted | 0.043 |
+
+The gain is too small to move the knobs in everyone's saved projects. The pedal stays.
+
+**Is the Mark IIC+ right?** Probably not at high gain. It was compared with a [GuitarML](https://github.com/GuitarML/ToneLibrary) model of a real one that has a working Drive knob. The best of a few knob positions leaves this much of the sound that no equaliser can explain:
+
+| Drive on the model | Left over |
+|---|---|
+| 0% | -8.4 dB |
+| 25% | -6.2 |
+| 50% | -4.3 |
+| 75% | -3.9 |
+| 100% | -4.2 |
+
+The model is small and has its own error, so this is a warning and not a measurement. The page and the plugin now say that this amp is the least certain.
+
+**Can one network improve every amp?** Two attempts.
+
+*One better valve for all.* The same correction to the valve curve, plus a tiny network, went into every valve of the JVM410H and the 6505 and was fitted on both at once. The curve alone moved the JVM410H from -11.54 to -11.75 dB and the 6505 from -8.54 to -8.60. The tiny network took the training error from 0.256 to 0.249. What the circuits miss is not in the valve curve.
+
+*One shared network that reads the part values.* It was trained on both amps for 45 minutes.
+
+| Waveform error | Circuit | Separate networks | Shared network |
+|---|---|---|---|
+| 6505, unseen tone and gain | 0.187 | 0.031 | 0.032 |
+| 6505, the same with overdrive | 0.406 | 0.094 | 0.092 |
+| JVM410H, gain 1, 5 and 8 | 0.098 | about 0.024 | 0.065 |
+
+Then it met amps it was never trained on. Sound that no equaliser can explain, lower is better:
+
+| Capture | Circuit | Shared network |
+|---|---|---|
+| JCM2000, gain 6 | -6.9 dB | -6.5 |
+| JCM2000, gain 8 | -7.1 | -6.7 |
+| Jet City, gain 4 | -8.6 | -7.1 |
+| Jet City, gain 6 | -7.2 | -6.1 |
+| Block Letter 5150 | -11.2 | -13.5 |
+
+It makes four of five worse. The fifth is a close relative of the 6505, and the 6505's own network does better there (-14.3). With two amps to learn from, it learned two amps. The JVM410H and the 5150 keep their own networks.
+
+**What would change the answer:** more amps recorded at known knob settings. A handful of very different circuits is a guess at the minimum.
+
 ## 2.0: a second real amp at known settings
 
 The 6505 pack by OutmodedElectronics (TONE3000) has 101 captures with every knob position in the file name. 41 are the plain lead channel. They were made with a DIYRE reamp box and a Suhr reactive load, at 11.5 dBu. The files are not in this repository.

@@ -1,4 +1,4 @@
-CINDER MODULAR AMP 2.0
+CINDER MODULAR AMP 2.1
 
 WINDOWS (64-bit)
   VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
@@ -10,8 +10,11 @@ The files are not code-signed, so Windows or your antivirus may warn about them.
 
 USE
   Put it on a guitar track recorded direct (DI), mono or stereo. It reads the left input.
-  Click any tube, network, tone stack, pedal, power amp or cab to swap it.
-  Click the label under a tube (12AX7, 6L6...) to change the valve type. Bias is reset for each output valve.
+  The list on the left groups the amps by maker. The words above it (Tight, Huge, Lead, Clean) filter by job.
+  The row under the amp is the signal path: Guitar, Gate, Drive, Preamp, Power amp, Cab, Mix. Click one to open it.
+  In Preamp, click a wave to open that stage: what it does, what to listen for, its parts, and what each swap would change.
+  The valve type is in the same place. Bias is reset for each output valve.
+  Undo takes back the last change.
   Stomp a pedal to switch it on or off. One drive pedal works at a time, plus the gate. Each keeps its own knobs.
   "Bias and Sag" adds two knobs: low Bias is cold and tight, high is hot and round. High Sag is a softer supply.
   Swedish chainsaw is an HM-2 style pedal. Boost tone turns both of its Color bands.
@@ -19,7 +22,7 @@ USE
   Drag knobs up and down. Shift is fine control. Double-click returns to noon.
   For a wide rhythm sound, record the part twice and pan the two tracks left and right.
   "Load a cab file..." takes a WAV impulse response, any sample rate, first 85 ms used.
-  Cab tab: pick a first and a second microphone, blend them, flip the phase of the second. Low cut and High cut follow.
+  Cab: pick a first and a second microphone, blend them, flip the phase of the second. Low cut and High cut follow.
   Chug control (with Record mix on) ducks the low mids, 120 to 300 Hz, only when a palm mute hits hard. 6 is the default.
   To use your own cab files in both slots, set each slot to "Your own cab" and load a file.
   Mud cut (with Record mix on): 1.5 is the default. Raise it if low riffs boom, lower it if the guitar gets thin. 0 is raw.
@@ -29,6 +32,10 @@ USE
   Quality 2x saves CPU, 4x is the default, 8x is for final renders. 2x is now close to what 4x was.
   The Mark IIC+, Friedman and DSL are the heaviest amps, with Cinder Ultimate and the 5150.
   Use 2x if they crackle, or a bigger buffer. Turning the learned correction off also helps.
+
+NEW IN 2.1
+  New interface: amps grouped by maker, one signal path, and an explanation for every preamp stage. The sound is the
+  same as 2.0, and so are saved projects.
 
 NEW IN 2.0
   Peavey 5150: checked against 41 captures of a real 6505 at known knob settings, and given its own learned correction.

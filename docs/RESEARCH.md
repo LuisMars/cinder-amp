@@ -81,7 +81,7 @@ Distortion makes harmonics above what a digital signal can hold, and they fold b
 
 ### Neural captures
 
-Wright, Damskagg, Juvela and Valimaki, [Real-Time Guitar Amplifier Emulation with Deep Learning](https://research.aalto.fi/en/publications/real-time-guitar-amplifier-emulation-with-deep-learning/) (2020), found that three minutes of audio is enough to train on, and that for one of the amps many listeners couldn't tell the two largest models from the real thing. Cinder doesn't train anything. It uses captures from the [NAM community collection](https://github.com/pelennor2170/NAM_models) as measuring sticks.
+Wright, Damskagg, Juvela and Valimaki, [Real-Time Guitar Amplifier Emulation with Deep Learning](https://research.aalto.fi/en/publications/real-time-guitar-amplifier-emulation-with-deep-learning/) (2020), found that three minutes of audio is enough to train on, and that for one of the amps many listeners couldn't tell the two largest models from the real thing. Cinder trains two small networks, one for the JVM410H and one for the 5150, and only for what the circuit misses. Elsewhere it uses captures from the [NAM community collection](https://github.com/pelennor2170/NAM_models) as measuring sticks.
 
 ## 3. Other projects
 
@@ -96,7 +96,19 @@ Wright, Damskagg, Juvela and Valimaki, [Real-Time Guitar Amplifier Emulation wit
 
 The open ones were read in source form in December 2026. No code was copied from them. The idea taken from LiveSPICE is its more accurate time stepping.
 
-## 4. What a producer does after the amp
+## 4. Recordings to check against
+
+| Source | What it has | Licence | Used for |
+|---|---|---|---|
+| [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) | One amp, 36 settings, preamp and speaker outputs | CC BY 4.0 | Matching, training, tests |
+| 6505 pack by OutmodedElectronics on [TONE3000](https://www.tone3000.com) | One amp, 101 captures with the knobs written down | TONE3000 licence | Matching, training, tests |
+| [TS808HW dataset](https://zenodo.org/records/24165365) | One pedal, 121 settings | CC BY 4.0 | Test of the 808 |
+| [GuitarML ToneLibrary](https://github.com/GuitarML/ToneLibrary) | Small neural models, some with a gain knob | GPL v3 | Rough test of the Mark IIC+ |
+| [NAM_models](https://github.com/pelennor2170/NAM_models) | Many amps, knobs mostly unknown | GPL v3 | Comparing sounds |
+
+Amps recorded at known knob settings are rare, and they are what decides whether a circuit is right.
+
+## 5. What a producer does after the amp
 
 Published interviews and session breakdowns of modern metal records agree on a short recipe:
 
@@ -108,7 +120,7 @@ Published interviews and session breakdowns of modern metal records agree on a s
 
 Cinder's boosted 5150, Chug control, Low cut, two microphones and Interface level come from this list. The people quoted have no part in this project.
 
-## 5. Open questions
+## 6. Open questions
 
 - **Output transformer.** Saturation made no measurable difference with these riffs. Lower tunings or a cranked power amp might change that. A starting point: de Paiva and others, *Real-Time Audio Transformer Emulation for Virtual Tube Amplifiers* (2011).
 - **Valve spread.** Real 12AX7s differ from one another. The Dempwolf parameters for one valve suited the 5150 and no other amp tested.
