@@ -79,6 +79,8 @@ One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to W
 |---|---|
 | Tone, whole amp, 8 unseen tone settings | within 0.25 to 0.8 dB |
 | Tone controls alone, straight from the drawing | 0.9 dB, or 0.7 dB with measured pot curves |
+| **Whole amp, guitar to speaker, 7 gain settings** | **1.3%** waveform error (14.5% before 2.4) |
+| **Whole amp, 8 unseen tone settings** | **2.7%** (15.1% before 2.4) |
 | Power amp alone, waveform error | about -28 dB |
 | Preamp, waveform error, circuit alone | 0.144 on average |
 | Preamp, waveform error, with the learned correction | **0.032** on average |
@@ -95,7 +97,9 @@ For scale, the best published neural model of this amp reports 0.023 on unseen s
 
 It makes about 21 dB fewer false notes than the captures it learned from. No capture file is in this repository.
 
-**Against a JCM800, circuit alone.** On three knob settings kept out of the matching, waveform error is **0.159**, against 0.256 with textbook values. A network was trained for this one too. It learned its study material and got a different set of JCM800 captures badly wrong, so it is not included.
+**The Rectifier against recordings, not captures.** The table above is measured against captures, which are models themselves. The same author also shares recordings of the amp with scooped mids. Against those, on 5 second pieces, the error is 2 to 7% at Gain 5, 7 to 19% at Gain 7.5 and 7 to 12% at Gain 10.
+
+**JCM800: not there yet.** Against recordings of a real 1989 amp at Gain 8 the preamp is about 11% off and the whole amp about 26%. Its parts were fitted to two recording sessions made at different input levels, which bent the values. A network trained on it failed for the same reason and is not included.
 
 **Against a 6505 at 41 known knob settings.** [TONE3000](https://www.tone3000.com) has a pack of captures of a Peavey 6505 lead channel by OutmodedElectronics, made through a reactive load with the knob positions written down. Half were used to fit and train, the rest only to test. No capture file is in this repository.
 

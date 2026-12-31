@@ -141,7 +141,7 @@ const POWER={
  orange:PW('Orange 50 W','Rockerverb 50, no Presence','6V6',{B:390,Ra:4000,W:50,nf:47*k,sag:90},{}),
  sunn:PW('Sunn 140 W','Model T','6550',{B:505,Rt:4.7*k,R2:120*k,Cc:100*n,W:140,nf:22*k,Rf:10*k},{Presence:1}),
  mark:PW('Mark 100 W','Mesa Mark IIC+, representative','6L6',{B:460},{Presence:1}),
- jvm:PW('JVM 100 W','Marshall JVM410H, fitted to recordings','EL34',{Ra:1700,Z:16,nf:30*k,rs:M},{Presence:1,Resonance:1}),
+ jvm:PW('JVM 100 W','Marshall JVM410H, fitted to recordings','EL34',{Ra:1700,Z:16,nf:30*k,rs:M,Lp:125},{Presence:1,Resonance:1}),
  jcm:PW('JCM800 100 W','Marshall 2203, light feedback','EL34',{Ra:1700,Z:16,id:.73,Rk:590,nf:550*k,Rf:39*k,Cc:14*n,pl:-2,ml:3.75},{Presence:1})};
 // Valve types. gm is the grid-to-cathode capacitance scale (Miller effect follows gain)
 const TRIODES=[['12AX7','ECC83. Highest gain, the standard'],['12AY7','ECC823. Low gain, warm, tweed amps'],['5751','About 70% of a 12AX7, smoother'],['12AT7','ECC81. Medium gain, stiff and clean'],['12AU7','ECC82. Very low gain']],MU=[1,.44,.73,.6,.22];

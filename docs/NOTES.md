@@ -4,6 +4,27 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## 2.4: recordings decide, captures only help
+
+A capture is a model of an amp. From here on the score that counts is against the recorded output of a physical amp.
+
+**JVM410H, guitar to speaker.** The whole amp looked 15% off while the preamp was 1% off, so the power amp was blamed. The real fault was one value: the output transformer passed bass down to 14 Hz. A plain low cut at 42 Hz after the amp took the error from 15% to 1%. Raising the transformer's own limit to 125 Hz does the same from inside the feedback loop. That is about 2 henries, where 14 Hz meant 19. The preset now has the transformer value.
+
+| Seconds 308 to 316, never studied | 2.3 | 2.4 |
+|---|---|---|
+| Tone at noon, 7 gain settings | 0.145 | **0.013** |
+| 8 unseen tone settings | 0.151 | **0.027** |
+
+The value was chosen on four study passages with the tone at noon. Master, Presence and Resonance were set by hand from the study passages, because the dataset does not give them. The low cut is not copied to the other amps: it makes the JCM800 and the Rectifier worse.
+
+**A correction about the JCM800.** 2.3 said its captures may come from two amps. The original file names say one 1989 amp, recorded in February 2023 and March 2024. At Gain 10 the 2024 set starts to clip with about 7 dB less input. The same knobs were driven at different levels, and fitting both at once bent the parts. The network learned to cancel the wrong level of one session, which is why it ruined the other. A refit with one level per session puts them 12 dB apart, but still leaves 16% on settings it did not see, so it is not in.
+
+**How good are the captures?** Where the recordings exist, the captures by vossen are 0.1 to 2% away from them.
+
+**Alignment.** A capture compared with itself, late by one sample, already shows 0.7 to 5.7% error. Real recordings of the JVM stay within 0.2 samples of each other. The Rectifier study files were up to 1.3 samples apart at the same setting, a fault in the study material that is not fixed yet.
+
+**Orange channel.** The Rectifier's orange channel was only checked by waveform error. By ear it would fail: the treble is almost 3 dB too strong.
+
 ## 2.3: a network for the Rectifier, and none for the JCM800
 
 **A correction to 2.2.** The 9% given for the Rectifier below holds with the tone knobs at noon. On captures of the same amp with the mids at 0 and Treble at 8.5, 2.2 is 16 to 20% off. Refitting with both tone settings brought the circuit to 8 to 14% there, and moved the tone stack back towards the schematic.
@@ -36,7 +57,7 @@ It is one amp. Another Rectifier will differ.
 
 **False notes.** Sine tones, energy that is not a harmonic, at Gain 8: -51 dB, against -61 dB for the circuit alone and -30 dB for the capture it was trained on.
 
-**The JCM800 network failed.** The captures come in two sets: one marked as a 1989 amp, the other with no information in the files. They disagree about where the Gain knob sits, so they may be two amps. Trained on the unmarked set, the network reached 6 to 9% on what it studied. On the 1989 set it raised the error of the preamp alone from 8 to 41%. Part of its last material was made with a wrong Presence curve, a bug found later, but that preamp capture does not pass through the knob. It does not ship.
+**The JCM800 network failed.** The captures come in two sets: one marked as a 1989 amp, the other with no information in the files. They disagree about where the Gain knob sits. (2.4: they are one amp, recorded at two input levels.) Trained on the unmarked set, the network reached 6 to 9% on what it studied. On the 1989 set it raised the error of the preamp alone from 8 to 41%. Part of its last material was made with a wrong Presence curve, a bug found later, but that preamp capture does not pass through the knob. It does not ship.
 
 **Two bugs worth remembering.** The trainer reused a buffer before the backward pass had read it, which ruined every fourth step without an error message. And the first network started with a loud click, because its memory was empty. All networks now start from rest.
 

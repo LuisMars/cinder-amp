@@ -1,4 +1,4 @@
-CINDER MODULAR AMP 2.3
+CINDER MODULAR AMP 2.4
 
 WINDOWS (64-bit)
   VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
@@ -32,6 +32,11 @@ USE
   Quality 2x saves CPU, 4x is the default, 8x is for final renders. 2x is now close to what 4x was.
   The Mark IIC+, Friedman and DSL are the heaviest amps, with Cinder Ultimate and the 5150.
   Use 2x if they crackle, or a bigger buffer. Turning the learned correction off also helps.
+
+NEW IN 2.4
+  Marshall JVM410H: the output transformer now loses deep bass as the real one does. Checked against recordings of a real
+  amp from guitar to speaker. Load the preset again to get it.
+  The page says what it is doing while a riff loads.
 
 NEW IN 2.3
   Dual Rectifier: its own learned correction. In 2.2 it was only right with the tone knobs at noon. Now it also holds with
