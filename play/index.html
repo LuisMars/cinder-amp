@@ -235,7 +235,7 @@ async function speaker(Y,b_){const n=Y[0].length,st=Y.length>1,Z=[];
   s.start()});
  const r=await o.startRendering();const a=r.getChannelData(0),b=r.getChannelData(1);if(mix&&rmv){const q=new Room(48000,rmv),g=st?1:.7;for(let i=0;i<n;i++){q.go((a[i]+b[i])*g);a[i]+=q.L;b[i]+=q.R}}return[a,b]}
 let diN=0,refOn=false;const refY={};const key=()=>[diN,ck(B),mix,...Object.values(MX),rmv,own4?.name,refOn?'ref':cfg(4)].join();
-function render(){const id=++job;(W||[]).forEach(w=>w.terminate());W=[];wet=null;if(!di)return;const q=key(),bb=structuredClone(B);if(cache.has(q)){wet=cache.get(q);say('Ready');if(want&&!dry)start();return}
+function render(){const id=++job;(W||[]).forEach(w=>w.terminate());W=[];wet=null;if(!di)return;const q=key(),bb=structuredClone(B);if(cache.has(q)){wet=cache.get(q);say('Ready');if(want&&!dry)start();return}say('Rendering…');
  const done=async(Y,last)=>{const y=level(await speaker(Y,bb));if(id!=job)return;if(last){cache.set(q,y);if(cache.size>8)cache.delete(cache.keys().next().value)}wet=y;say(last?'Ready':'Ready, polishing');if(want&&!dry)start();if(!last)pass(4,48e3,1)};
  if(refOn)return done(refY[srcv],1);
  const n=di[0].length,C=Math.max(2,Math.min(8,(navigator.hardwareConcurrency||4)-1)),F=240;
@@ -276,7 +276,7 @@ $('undo').onclick=()=>{const p=H.pop();if(p){B=JSON.parse(p);change()}$('undo').
 $('cabv').onclick=()=>go_('cab');
 const RF=[['chug','Chug'],['thrash','Thrash'],['breakdown','Breakdown'],['doom','Doom'],['groove','Groove'],['rhythm','Hard rock'],['lead','Lead'],['chords','Clean'],['jvm','JVM410H session'],['own','Your DI…']];let srcv='chug';$('src').innerHTML=RF.map(r=>`<button id="r-${r[0]}">${r[1]}</button>`).join('');
 const riffs=()=>{$('ref').textContent=srcv=='jvm'?'Hear the real JVM410H':'Hear a real 5150';RF.forEach(r=>$('r-'+r[0]).setAttribute('aria-pressed',r[0]==srcv))};RF.forEach(r=>$('r-'+r[0]).onclick=()=>r[0]=='own'?$('file').click():tune(r[0]));riffs();
-function tune(v){v??='chug';srcv=v;riffs();clearTimeout(deb);store();draw();scope();source(v).then(compare);liveN?.port.postMessage({cfg:cfg(2)})}
+function tune(v){v??='chug';srcv=v;riffs();clearTimeout(deb);store();draw();scope();say('Loading the riff…'),source(v).then(compare);liveN?.port.postMessage({cfg:cfg(2)})}
 $('tog').onclick=()=>$('play').click();
 $('bname').oninput=e=>{B.name=e.target.value||'My build';store()};
 // live input
