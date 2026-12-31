@@ -44,9 +44,9 @@ const TUBES={ // plate, cathode R, cathode C, plate C, tube type
  jv2:['JVM second','Marshall JVM410H, fitted to recordings',100*k,1.2*k,820*n,33*p,0],
  jv3:['JVM cold 27k','Marshall JVM410H, fitted to recordings',100*k,27*k,0,68*p,0],
  jv4:['JVM driver','Marshall JVM410H, fitted to recordings',100*k,2.7*k,0,120*p,0],
- rc1:['Rectifier gain','Mesa Dual Rectifier, fitted to recordings',220*k,1.8*k,1.6*u,0,0],
- rc2:['Rectifier second','Mesa Dual Rectifier, fitted to recordings',100*k,1.8*k,1.5*u,0,0],
- rc3:['Rectifier cold 47k','Mesa Dual Rectifier, fitted to recordings',100*k,47*k,0,1.8*n,0],
+ rc1:['Rectifier gain','Mesa Dual Rectifier, fitted to recordings',220*k,1.8*k,2.2*u,0,0],
+ rc2:['Rectifier second','Mesa Dual Rectifier, fitted to recordings',100*k,1.8*k,1.6*u,0,0],
+ rc3:['Rectifier cold 33k','Mesa Dual Rectifier, fitted to recordings',100*k,32.6*k,0,2*n,0],
  jc1:['2203 input','Marshall JCM800, fitted to recordings',100*k,2.5*k,1.2*u,0,0]};
 // Networks in front of a tube, input to grid: C series cap, R series resistor (optional bypass), S shunt resistor, D shunt cap, P pot (knob, value, bright cap)
 const NETS={
@@ -66,7 +66,7 @@ const NETS={
  vplexi:['Plexi volume','2.2 nF, big bright cap',[['C',2.2*n],['P','Volume',M,4.7*n],['R',470*k,470*p],['S',470*k]]],
  gjcm:['2203 preamp volume','Treble peaker, 1M',[['C',22*n],['R',820*k,500*p],['P','Preamp',M,400*p,1.39]]],
  gslo:['SLO gain','2 nF peaker, 500k',[['C',20*n],['R',470*k,2*n],['P','Gain',500*k,1*n],['R',470*k]]],
- grect:['Rectifier gain','1.1M, 1.3 nF peaker, 1M',[['C',20*n],['R',1.12*M,1.33*n],['S',2.2*M],['P','Gain',M,550*p,6.9],['R',640*k],['D',19*p]]],
+ grect:['Rectifier gain','1.5M, 1.2 nF peaker, 1M',[['C',20*n],['R',1.49*M,1.23*n],['S',2.2*M],['P','Gain',M,555*p,-7.35],['R',576*k],['D',14.5*p]]],
  g5150:['5150 pre gain','2.2 nF peaker, 1M',[['C',22*n],['R',470*k,2.2*n],['S',M],['P','Pre gain',M,1*n],['R',470*k]]],
  pv4:['5150 grid','1 nF to ground, 220k in series',[['C',22*n],['D',1*n],['S',330*k],['R',220*k]]],
  pv5:['5150 pad','1M, then 22 nF and 100k',[['R',M],['C',22*n],['S',100*k]]],
@@ -97,7 +97,7 @@ const NETS={
  gjvm:['JVM gain','1M with 2.7 nF, 3.3 nF bright',[['C',6.8*n],['R',M,2.7*n],['P','Gain',M,3.3*n]]],
  jv3:['JVM coupling','4.7 nF, 470k over 1M',[['C',4.7*n],['R',470*k],['S',M]]],
  jv4:['JVM treble peaker','1M with 4.7 nF over 560k',[['C',100*n],['R',M,4.7*n],['S',560*k]]],
- rc3:['Rectifier divider','620k over 1M',[['C',20*n],['R',620*k],['S',M]]],
+ rc3:['Rectifier divider','840k over 1M',[['C',20*n],['R',836*k],['S',M]]],
  jc3:['2203 bright divider','510k with 570 pF',[['C',22*n],['R',510*k,570*p],['S',470*k]]]};
 // Tone stacks: C1 C2 C3 treble bass mid slope, mid resistor fixed (0/1)
 const STACKS={
@@ -109,7 +109,7 @@ const STACKS={
  jtm:['JTM45','56k slope, softer top',[250*p,22*n,22*n,250*k,M,25*k,56*k,0]],
  marshall:['Marshall','33k slope, forward mids',[470*p,22*n,22*n,220*k,M,25*k,33*k,0]],
  slo:['Soldano and Peavey','47k slope',[470*p,20*n,20*n,250*k,M,25*k,47*k,0]],
- rect:['Rectifier','62k slope, 640 pF treble',[640*p,18*n,18*n,250*k,M,17*k,62*k,0]],
+ rect:['Rectifier','50k slope, 660 pF treble',[660*p,13.4*n,17*n,225*k,M,30*k,50*k,0,null,0,[.889,.816,2]]],
  p5150:['Peavey 5150','Big loss before it, wide mid control',[660*p,22*n,22*n,300*k,M,85*k,37.5*k,0,[['C',22*n],['R',470*k],['S',33*k],['Z',47*k,10*n]]]],
  diezel:['Diezel VH4','39k slope, 560 pF, tight mids',[560*p,22*n,22*n,220*k,M,22*k,39*k,0]],
  engl:['ENGL Powerball','100k slope, 220 nF bass, focused mid',[470*p,220*n,47*n,250*k,M,20*k,100*k,0]],
@@ -132,7 +132,7 @@ const POWER={
  kt66:PW('Early British 35 W','Marshall JTM45','KT66',{n:1,B:430,Cc:100*n,Ra:6600,Z:16,W:35,nf:27*k,sag:150},{Presence:1}),
  el34:PW('British 100 W','Marshall Super Lead and 2203','EL34',{Ra:1700,Z:16},{Presence:1}),
  slo:PW('American 100 W','Soldano SLO-100','6L6',{B:460,nf:39*k},{Presence:1}),
- rect:PW('No feedback 100 W','Mesa Rectifier Modern mode','6L6',{B:460,id:1.1,Rt:14.7*k,R2:90*k,Cc:47*n,nf:0,ml:5.1},{Presence:[2800,2.4]}),
+ rect:PW('No feedback 100 W','Mesa Rectifier Modern mode','6L6',{B:460,id:1.1,Ra:2640,Rt:14.7*k,R2:90*k,Cc:47*n,nf:0,ml:5.65},{Presence:[2800,1.33]}),
  peavey:PW('Cold bias 120 W','Peavey 5150 and 6505','6L6',{B:490,id:.3,W:120,nf:39*k,Rf:28*k,rs:M,Cp:29*n,Cr:3.4*n,Lp:6.2,Csh:66e3,pl:1.42,dl:-.2,sp:116},{Presence:1,Resonance:1}),
  diezel:PW('German 100 W','Diezel VH4, representative','EL34',{B:480,Rk:680,R1:120*k,R2:120*k,Cc:100*n,nf:33*k,rs:M},{Presence:1,Deep:1}),
  engl:PW('Powerball 100 W','ENGL Powerball','6L6',{B:480,id:.45,Rt:22*k,Cc:100*n,nf:60*k,Rf:4.7*k,rs:M},{Presence:1,'Depth punch':1}),
@@ -165,7 +165,7 @@ const PRESETS=[
  A('Marshall 1959 Super Lead','c412','Chime and rock',[['lead'],['drv','vplexi']],'marshall',-1,1,0,'el34',0,320,{Volume:8,Treble:5.8,Mid:6.4,Bass:3.1,Presence:4},'The plexi bright channel. No master, so the power amp does the work.'),
  A('Marshall JCM800 2203','c412','Chime and rock',[['jc1'],['cold10','gjcm'],['drv','jc3']],'jcm',-1,1,1,'jcm',0,300,{Preamp:8,Treble:5,Mid:6.4,Bass:4.1,Master:5,Presence:4},'Three stages and a 10k cold clipper. Eighties metal starts here. Part values fitted to captures of a 1989 one.'),
  A('Soldano SLO-100','v30','Metal',[['hot'],['mid','gslo'],['cold39','slo2'],['hot','slo3']],'slo',-1,1,1,'slo',0,400,{Gain:6,Treble:5,Mid:5.7,Bass:3.6,Master:5,Presence:4},'Overdrive channel. The parent of most modern high gain.'),
- {...A('Mesa Dual Rectifier','v30','Metal',[['rc1'],['rc2','grect'],['rc3','rc3'],['rc1','slo3']],'rect',-1,1,1,'rect',0,350,{Gain:6,Treble:7,Mid:5.3,Bass:3.1,Master:4.5,Presence:0.5},'Red channel, Modern mode. Loose and huge. Part values fitted to captures of a real one, across the whole Gain knob.'),hf:1180},
+ {...A('Mesa Dual Rectifier','v30','Metal',[['rc1'],['rc2','grect'],['rc3','rc3'],['rc1','slo3']],'rect',-1,1,1,'rect',0,340,{Gain:6,Treble:7,Mid:5.3,Bass:3.1,Master:4.5,Presence:0.5},'Red channel, Modern mode. Loose and huge. Part values fitted to captures of a real one, across the whole Gain knob and two tone settings.'),hf:1090},
  {...A('Peavey 5150','c412','Metal',[['hot'],['mid','g5150'],['cold39n','slo2'],['hot','pv4'],['pv5','pv5'],['pv6','pv6'],['pv7','pv7']],'p5150',6,0,0,'peavey',0,390,{'Pre gain':4,Treble:6,Mid:5,Bass:6,'Post gain':3,Presence:7,Resonance:7},'Lead channel, checked against 41 captures of a real 6505 at known knob settings. Seven valve stages, most of the gain thrown away before the tone stack.'),hf:80},
  {...A('Peavey 5150, boosted','v30','Metal',[['hot'],['mid','g5150'],['cold39n','slo2'],['hot','pv4'],['pv5','pv5'],['pv6','pv6'],['pv7','pv7']],'p5150',6,0,0,'peavey',0,390,{"Boost drive":0.1,"Boost tone":9,"Boost level":9,"Pre gain":3.8,"Treble":3.8,"Mid":1.1,"Bass":2.7,"Post gain":3.3,"Presence":8.5,"Resonance":5.2,"Gate":2.5},'The studio recipe: overdrive in front to cut the lows, held-back drive. Matched to a real boosted 5150.'),hf:80,boost:'od',gate:1},
  {...A('Mesa Mark IIC+','v30','Metal',[['mk1'],['ax_std','vmark'],['mk3','dmark'],['mk4','mk'],['mid','mmark']],'mark',1,0,1,'mark',1,400,{Volume:7,Treble:9,Mid:3.2,Bass:0.3,'Lead drive':6,'Lead master':5,Master:4,Presence:3,'80 Hz':7,'240 Hz':4,'750 Hz':2.5,'2.2 kHz':7,'6.6 kHz':4},'Lead mode. The tone stack feeds the distortion, the graphic EQ shapes it.'),hf:2200},
@@ -184,9 +184,12 @@ function knobsOf(b){const{act,at}=resolve(b),o=[],add=x=>o.includes(x)||o.push(x
  act.slice(1).forEach(i=>{if(i==at&&st?.[0]!='tweed')tone();NETS[b.tubes[i][1]||'plain'][2].forEach(e=>e[0]=='P'&&add(e[1]));if(i==at&&st?.[0]=='tweed')tone()});if(at<0)tone();if(b.master)add('Master');Object.keys(POWER[b.power][4]).forEach(add);if(b.trim&&b.power!='direct'){add('Bias');add('Sag')}if(b.eq)EQ.forEach(add);if(b.gate)add('Gate');return o}
 // The learned correction fits one circuit: the JVM410H preamp with its own valves. Swap anything before the tone stack and it steps aside.
 const like=(b,n,N)=>{const j=PRESETS.find(p=>p.name==n).tubes;return b.tubes.length>=N&&b.tubes.every((t,i)=>i>=N?!t[0]:t[0]==j[i][0]&&(!i||t[1]==j[i][1])&&!t[2])};
-// which learned correction fits this build: 1 JVM410H, 2 Peavey 5150 and 6505, 0 none. Change any part it was trained with and it steps aside
-const trained=b=>like(b,'Marshall JVM410H',4)&&!!b.follower&&b.at<0&&Array.isArray(STACKS[b.stack][2])&&b.stack!='tweed'&&(b.hf||0)==0&&b.vb==360?1:like(b,'Peavey 5150',7)&&!b.follower&&b.at==6&&b.stack=='p5150'&&b.hf==80&&b.vb==390?2:0;
-const lawf=(a,x)=>(Math.exp(a*x)-1)/(Math.exp(a)-1);
+// which learned correction fits this build, 0 for none. Change any part it was trained with and it steps aside
+const plainTone=b=>b.at<0&&Array.isArray(STACKS[b.stack][2])&&b.stack!='tweed';
+const LEARNED=[['Marshall JVM410H',4,b=>!!b.follower&&plainTone(b)&&(b.hf||0)==0&&b.vb==360],['Peavey 5150',7,b=>!b.follower&&b.at==6&&b.stack=='p5150'&&b.hf==80&&b.vb==390],['Mesa Dual Rectifier',4,b=>!!b.follower&&plainTone(b)&&b.hf==1090&&b.vb==340]];
+const trained=b=>1+LEARNED.findIndex(([n,k,ok])=>like(b,n,k)&&ok(b));
+// Travel of the real Rectifier Gain pot, knob 0 to 10, read off captures at 1, 2, 4, 5, 6, 8 and 10. It has done nearly all its work by 8
+const TRAVEL=[0,.03,.175,.307,.44,.52,.64,.743,.847,.853,.86],lawf=(a,x)=>{if(a<-5){const u=Math.min(9.999,Math.max(0,x*10)),i=Math.floor(u);x=TRAVEL[i]+(TRAVEL[i+1]-TRAVEL[i])*(u-i);a=-a}return(Math.exp(a*x)-1)/(Math.exp(a)-1)};
 const aud=v=>(10**(2*v)-1)/99;
 // Pot curves measured on a real JVM410H: 'linear' tone pots are S shaped, because the ends of the track are conductive. The audio bass pot is close to exponential.
 const bend=(a,x)=>.5+.5*Math.tanh(a*(2*x-1))/Math.tanh(a),bassPot=x=>(Math.exp(3.7*x)-1)/(Math.exp(3.7)-1);
@@ -200,7 +203,7 @@ function compile(b,os){const K=x=>(b.knobs[x]??5)/10,{act,at}=resolve(b),st=STAC
  const net=(els,stack,src)=>{const o=[];let nx=3,cur=1,top=0;const R=(a,c,v)=>o.push([0,a,c,Math.max(v,1)]),C=(a,c,v)=>v&&o.push([1,a,c,v]),nw=()=>nx++;
   if(src){const x=nw();R(cur,x,src);cur=x}
   const run=l=>{for(const e of l){if(e[0]=='C'){const x=nw();C(cur,x,e[1]);cur=x}else if(e[0]=='R'){const x=nw();R(cur,x,e[1]);cur=x}else if(e[0]=='S')R(cur,0,e[1]);else{const x=nw();R(cur,x,e[1]);C(x,0,e[2])}}};if(stack?.[8])run(stack[8]);
-  if(stack&&stack[0]!='tweed'){const[c1,c2,c3,rt,rb,rm,rs,fix]=stack,a=nw(),w=nw(),d=nw(),s=nw(),e=nw(),f=nw(),t=rt!=250*k||rb!=250*k?bend(1.05,K('Treble')):aud(K('Treble')),l=bassPot(K('Bass')),m=fix?0:bend(1.27,K('Mid'));
+  if(stack&&stack[0]!='tweed'){const[c1,c2,c3,rt,rb,rm,rs,fix]=stack,[gt,gm,gb]=stack[10]||[1,1,3.7],a=nw(),w=nw(),d=nw(),s=nw(),e=nw(),f=nw(),t=rt!=250*k||rb!=250*k?bend(1.05,K('Treble')**gt):aud(K('Treble')),l=lawf(gb,K('Bass')),m=fix?0:bend(1.27,K('Mid')**gm);
    C(cur,a,c1);R(cur,s,rs);R(a,w,rt*(1-t));R(w,d,rt*t);C(s,d,c2);R(d,e,rb*l);if(fix){C(s,e,c3);R(e,0,rm)}else{R(e,f,rm*(1-m));R(f,0,rm*m);C(s,f,c3)}cur=w;if(stack[9]){const x=nw();C(cur,x,stack[9]);cur=x}els=els.filter((x,i)=>i||x[0]!='C')}
   for(const e of els){if(e[0]=='C'){const x=nw();C(cur,x,e[1]);cur=x}else if(e[0]=='R'){const x=nw();R(cur,x,e[1]);C(cur,x,e[2]);cur=x}else if(e[0]=='S')R(cur,0,e[1]);else if(e[0]=='D')C(cur,0,e[1]);else if(e[0]=='Z'){const x=nw();R(cur,x,e[1]);C(x,0,e[2])}else{const x=nw(),g=e[4]?lawf(e[4],K(e[1])):aud(K(e[1]));top=cur;R(cur,x,e[2]*(1-g));R(x,0,e[2]*g);C(cur,x,e[3]);cur=x}}
   if(stack?.[0]=='tweed'){const T=nw(),B=nw(),t=K('Tone');C(top||1,T,500*p);R(T,cur,M*(1-t));R(cur,B,M*t);C(B,0,4.7*n)}

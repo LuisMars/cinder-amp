@@ -38,12 +38,12 @@ footer{background:var(--pale);margin-top:88px;padding:48px 0 64px;font-size:18px
 <tr><td>Marshall JVM410H, tone of the whole amp, 8 new knob settings</td><td>0.25 to 0.8 dB off</td></tr>
 <tr><td>Marshall JVM410H, preamp waveform, circuit alone</td><td>14% error</td></tr>
 <tr><td>The same, with the learned correction</td><td>3% error</td></tr>
-<tr><td>Mesa Dual Rectifier, waveform, 5 Gain settings kept out of the matching, textbook parts</td><td>24% error</td></tr>
-<tr><td>The same, with parts fitted to captures of a real one, no network</td><td>9% error</td></tr>
+<tr><td>Mesa Dual Rectifier, waveform, 7 new Gain and tone settings, circuit alone</td><td>10% error</td></tr>
+<tr><td>The same, with the learned correction</td><td>4% error</td></tr>
 <tr><td>808 overdrive against a real TS808HW, waveform</td><td>5% error</td></tr>
 <tr><td>Peavey 6505 lead channel, waveform, 3 new tone settings at a new gain, circuit alone</td><td>19% error</td></tr>
 <tr><td>The same, with the learned correction</td><td>3% error</td></tr></table></div>
-<p>The learned correction is a small neural network inside the preamp. The JVM410H and the 5150 each have their own. It watches the guitar and every valve, and adds the few volts the circuit misses. The knobs stay real parts, and there is a switch to turn it off.</p>
+<p>The learned correction is a small neural network inside the preamp. The JVM410H, the 5150 and the Dual Rectifier each have their own. It watches the guitar and every valve, and adds the few volts the circuit misses. The knobs stay real parts, and there is a switch to turn it off.</p>
 <p>There are no listening tests yet, and several amps use representative values because no full schematic is public.</p></section>
 <section><h2>What went wrong</h2><div class="two"><div><h3>It fizzed</h3><p>Early versions left out the small places where a real amp loses treble. Each one is tiny. Together they are the difference between a roar and a wasp.</p></div><div><h3>The network whistled</h3><p>A network that bends the wave makes notes nobody played. Running it four times faster pushed them more than 40 dB down.</p></div><div><h3>The speaker was a guess</h3><p>The model speaker had a bass bump about three times too wide, in every amp. Recordings made through a load box with known parts gave it away.</p></div><div><h3>The recordings were out of step</h3><p>Each 6505 capture had its own hidden delay of under a millisecond. Averaged together, the treble blurred and the network learned to turn it down.</p></div><div><h3>One network can't fix every amp</h3><p>We trained one on two amps at once and played it through three others. Two got worse. The third is the 5150's own cousin.</p></div></div>
 <p style="margin-top:20px">Every experiment is in the <a href="https://github.com/LuisMars/cinder-amp/blob/main/docs/NOTES.md">lab notes</a>. The background reading is in the <a href="https://github.com/LuisMars/cinder-amp/blob/main/docs/RESEARCH.md">research page</a>.</p></section>

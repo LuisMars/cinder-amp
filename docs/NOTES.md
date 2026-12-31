@@ -4,6 +4,44 @@ What was tried, what it did, and what was thrown away. Newest version first. The
 
 Nothing here has been judged by a listening test. These are measurements, and a good number is not the same as a good sound.
 
+## 2.3: a network for the Rectifier, and none for the JCM800
+
+**A correction to 2.2.** The 9% given for the Rectifier below holds with the tone knobs at noon. On captures of the same amp with the mids at 0 and Treble at 8.5, 2.2 is 16 to 20% off. Refitting with both tone settings brought the circuit to 8 to 14% there, and moved the tone stack back towards the schematic.
+
+**The first networks were under-trained.** 3,000 steps, against tens of thousands for an ordinary capture. The error on the study material was as high as on new material. What changed:
+
+- A trainer written by hand for one CPU instruction set, checked against PyTorch to a few parts in a million. With 16 channels instead of 12 it still takes about half the time per step.
+- Learning *through* the power amp. The correction goes in before the power amp, which squashes it. A linear shortcut had errors as large as the correction. A small network that imitates the solved power amp (0.2% error) stands in for it during training. It does not ship.
+- One level and one delay learned per capture, because the files carry neither.
+- Four times more playing per setting, and 18,000 steps with the SOAP optimiser. About 90 minutes on two cores.
+
+**The Gain pot.** With the rest of the circuit fixed, each capture was matched to the knob position that fits it best. The label and the best match differ in the same way on both channels and both tone settings:
+
+| Label | 1 | 2 | 4 | 5 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|---|
+| Position used on the old curve | 0.3 | 1.75 | 4.4 | 5.2 | 6.4 | 8.5 | 8.6 |
+
+The curve was drawn from these study settings. Gain 9, kept out, matches best at about 8.6, and the curve says 8.5. Gain 3 and 7 match less well: at least 3.6 and 7.6, against 3.1 and 7.4. On the study material this took the circuit's error at Gain 1 from 0.58 to 0.14, and at Gain 10 from 0.47 to 0.26.
+
+**Result,** in the real engine at 4x, on playing not used for training. Level and delay are matched per clip:
+
+| Capture | Circuit | With network |
+|---|---|---|
+| Gain 3 / 5 / 7 / 9, not studied | 0.127 / 0.082 / 0.119 / 0.104 | 0.044 / 0.024 / 0.045 / 0.023 |
+| Scooped, Gain 7.5, not studied | 0.126 | 0.054 |
+| Orange channel, Gain 4 / 7, not studied | 0.066 / 0.102 | 0.019 / 0.048 |
+| Gain 6, scooped 5 and 10, studied | 0.087 / 0.082 / 0.136 | 0.023 / 0.016 / 0.037 |
+
+It is one amp. Another Rectifier will differ.
+
+**False notes.** Sine tones, energy that is not a harmonic, at Gain 8: -51 dB, against -61 dB for the circuit alone and -30 dB for the capture it was trained on.
+
+**The JCM800 network failed.** The captures come in two sets: one marked as a 1989 amp, the other with no information in the files. They disagree about where the Gain knob sits, so they may be two amps. Trained on the unmarked set, the network reached 6 to 9% on what it studied. On the 1989 set it raised the error of the preamp alone from 8 to 41%. Part of its last material was made with a wrong Presence curve, a bug found later, but that preamp capture does not pass through the knob. It does not ship.
+
+**Two bugs worth remembering.** The trainer reused a buffer before the backward pass had read it, which ruined every fourth step without an error message. And the first network started with a loud click, because its memory was empty. All networks now start from rest.
+
+**Still off.** The network uses about a third more CPU on this amp, and there is still no blind listening test.
+
 ## 2.2: two more real amps, fitted as circuits
 
 **The source.** Vossen (northernfox on TONE3000) shares his captures and reamps in a public folder: a 1989 JCM800 2203 at several knob settings, with its preamp and power amp also captured alone, and a three channel Dual Rectifier at every whole number on the Gain knob with the other controls at noon. All through a Suhr reactive load. The TONE3000 page licenses the files for use and lets people publish what they output, but not the files. None is in this repository.

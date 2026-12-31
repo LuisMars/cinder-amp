@@ -1,4 +1,4 @@
-CINDER MODULAR AMP 2.2
+CINDER MODULAR AMP 2.3
 
 WINDOWS (64-bit)
   VST3: copy the folder Cinder.vst3 to  C:\Program Files\Common Files\VST3
@@ -32,6 +32,12 @@ USE
   Quality 2x saves CPU, 4x is the default, 8x is for final renders. 2x is now close to what 4x was.
   The Mark IIC+, Friedman and DSL are the heaviest amps, with Cinder Ultimate and the 5150.
   Use 2x if they crackle, or a bigger buffer. Turning the learned correction off also helps.
+
+NEW IN 2.3
+  Dual Rectifier: its own learned correction. In 2.2 it was only right with the tone knobs at noon. Now it also holds with
+  scooped mids and high treble. Gain follows the real pot, which does almost nothing above 8. Load the preset again to get
+  the new parts. It needs about a third more CPU. The correction can be turned off.
+  Loading the JVM410H no longer starts with a small click.
 
 NEW IN 2.2
   Dual Rectifier and JCM800: part values and knob travel fitted to captures of real ones at known settings. Both sound

@@ -13,7 +13,7 @@ Put an Uberschall stage in front of a 5150 cold clipper and a Powerball power am
 - **3 Cinder amps** built from the best parts of the others: *Ultimate* (tight, on a measured 5150 preamp), *Tar* (doom), *Flare* (lead)
 - **Amps grouped by maker,** with a filter for the job: tight, huge, lead or clean
 - **20 amps based on real circuits**, from a Tweed Deluxe to the 5150, Dual Rectifier, VH4, Uberschall, Powerball and JVM410H, plus a boosted 5150 matched to a real one
-- **A learned correction** for the JVM410H and the 5150: a small neural network inside the preamp that adds only what the circuit misses, with every knob still a real part
+- **A learned correction** for the JVM410H, the 5150 and the Dual Rectifier: a small neural network inside the preamp that adds only what the circuit misses, with every knob still a real part
 - **Pedals:** 808 overdrive, treble booster, clean boost, HM-2 style chainsaw, noise gate
 - **Valve types** for every socket, with Bias and Sag
 - **Cabs:** six real 4x12 recordings, three approximations, or your own impulse response. Blend two microphones and flip the phase
@@ -67,7 +67,7 @@ guitar > gate > pedal > valve stages and networks > tone stack > phase inverter 
 - **The power amp** is one coupled circuit, including the speaker's impedance, negative feedback and supply sag.
 - **Aliasing** is held down by re-solving fast edges in up to 8 finer steps, on top of 2x, 4x or 8x oversampling.
 
-- **The learned correction** (JVM410H and 5150) reads the guitar and the voltage at each valve, and adds a few volts after the last valve, ahead of the tone controls. It runs at 96 or 192 kHz to keep false notes down.
+- **The learned correction** (JVM410H, 5150 and Dual Rectifier, one network each) reads the guitar and the voltage at each valve, and adds a few volts after the last valve, ahead of the tone controls. It runs at 96 or 192 kHz to keep false notes down.
 
 One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to WebAssembly for the page and is converted to C++ for the plugin, so both sound the same.
 
@@ -85,13 +85,17 @@ One file, [`engine/engine.c`](engine/engine.c), does all of it. It compiles to W
 
 For scale, the best published neural model of this amp reports 0.023 on unseen settings, trained at three tone settings. Trained at one, as here, it reports 0.048. Those figures cover the whole amp and are computed on other clips, so compare them loosely.
 
-**Against a Dual Rectifier and a JCM800, circuit alone.** Part values and knob travel were fitted to some captures by vossen (northernfox on [TONE3000](https://www.tone3000.com)), then tested on the rest. There is no network in these two. No capture file is in this repository.
+**Against a Dual Rectifier.** Captures of one amp by vossen (northernfox on [TONE3000](https://www.tone3000.com)), at every whole number on the Gain knob and at two tone settings. Eight of them taught the network. These seven did not. Measured in the shipped engine, on playing it never trained on:
 
-| Waveform error, captures not used for fitting | Textbook values | Fitted values |
+| Waveform error | Circuit alone | With the learned correction |
 |---|---|---|
-| Dual Rectifier, red channel, 5 Gain settings | 0.237 | **0.090** |
-| Dual Rectifier, orange channel, 3 Gain settings | 0.181 | **0.097** |
-| JCM800, 3 knob settings | 0.256 | **0.159** |
+| Red channel, tone at noon, Gain 3, 5, 7, 9 | 0.108 | **0.034** |
+| Red channel, scooped mids, Gain 7.5 | 0.126 | **0.054** |
+| Orange channel, Gain 4 and 7 | 0.084 | **0.034** |
+
+It makes about 21 dB fewer false notes than the captures it learned from. No capture file is in this repository.
+
+**Against a JCM800, circuit alone.** On three knob settings kept out of the matching, waveform error is **0.159**, against 0.256 with textbook values. A network was trained for this one too. It learned its study material and got a different set of JCM800 captures badly wrong, so it is not included.
 
 **Against a 6505 at 41 known knob settings.** [TONE3000](https://www.tone3000.com) has a pack of captures of a Peavey 6505 lead channel by OutmodedElectronics, made through a reactive load with the knob positions written down. Half were used to fit and train, the rest only to test. No capture file is in this repository.
 
@@ -180,6 +184,7 @@ Third-party material in this repository:
 | `web/di_chug.wav`, `di_thrash.wav`, `di_breakdown.wav`, `di_jvm.wav`, `ref_jvm.wav` | [Marshall JVM 410H Dataset](https://zenodo.org/record/7970723) by Miklánek, Wright, Välimäki and Schimmel, cut and resampled | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `engine/jvm_net.h`, `plugins/Cinder/JvmNet.h`, `research/hybrid/weights.pt` | Weights trained on the Marshall JVM 410H Dataset, as above | Trained on CC BY 4.0 material |
 | `engine/p65_net.h`, `plugins/Cinder/P65Net.h`, `research/p65/weights.pt` | Weights trained on the output of 6505 captures by OutmodedElectronics, shared on [TONE3000](https://www.tone3000.com). The captures are not included | See the TONE3000 licence |
+| `engine/rect_net.h`, `plugins/Cinder/RectNet.h` | Weights trained on the output of Dual Rectifier captures by vossen (northernfox), shared on [TONE3000](https://www.tone3000.com). The captures are not included | See the TONE3000 licence |
 | `web/di_doom.wav`, `di_groove.wav`, `di_rhythm.wav`, `di_lead.wav`, `di_chords.wav`, `render/measuring_riff.wav` | [Guitar-TECHS](https://zenodo.org/records/14963133) by Pedroza, Taheri, Abreu, Corey and Roman, edited | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `web/c412.wav`, `v30.wav`, `v30b.wav`, `v30p.wav`, `dv77.wav`, `e606.wav` | Emerald Pack and Brutal IR Pack by Bastian Karschewski, [Jester Dyne Productions](https://jester-dyne-productions.com), resampled and trimmed | CC0 |
 | `render/fonts/`, `plugins/Cinder/Font.h` | Sofia Sans Semi Condensed, UnifrakturCook | SIL OFL 1.1, text in `LICENSES.txt` |

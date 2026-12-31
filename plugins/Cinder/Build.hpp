@@ -8,7 +8,9 @@ struct Build{
  double*c;int n;const float*v;
  int iv(int i)const{return int(v[i]+.5f);} double K(int k)const{return v[pKnob+k]/10.;} static double aud(double x){return (std::pow(10.,2*x)-1)/99;}
  // pot curves measured on a real amp, see bend() and bassPot() in parts.js
- static double lawf(double a,double x){return (std::exp(a*x)-1)/(std::exp(a)-1);}
+ static double lawf(double a,double x){
+  if(a<-5){static const double T[11]={0,.03,.175,.307,.44,.52,.64,.743,.847,.853,.86};const double u=std::min(9.999,std::max(0.,x*10));const int i=int(u);x=T[i]+(T[i+1]-T[i])*(u-i);a=-a;} // TRAVEL in parts.js
+  return (std::exp(a*x)-1)/(std::exp(a)-1);}
  static double bend(double a,double x){return .5+.5*std::tanh(a*(2*x-1))/std::tanh(a);} static double bassPot(double x){return (std::exp(3.7*x)-1)/(std::exp(3.7)-1);}
  int act[8],na,at;
  void resolve(){na=0;for(int i=0;i<8;i++)if(iv(pTube+i))act[na++]=i;at=-1;int p=iv(pPos);if(p>0)for(int j=1;j<na;j++)if(act[j]>=p){at=act[j];break;}}
@@ -20,7 +22,7 @@ struct Build{
   else if(q.t==4){int x=nx++;R(cur,x,q.a);C(x,0,q.b);}else{int x=nx++;double g=q.l!=0?lawf(q.l,K(q.k)):aud(K(q.k));top=cur;R(cur,x,q.a*(1-g));R(x,0,q.a*g);C(cur,x,q.b);cur=x;}}}
  void net(const El*l,int cnt,const StackP*s){ne=0;nx=3;cur=1;top=0;if(s&&s->kind==1){els(s->pre,s->c,false,true);
    double c1=s->v[0],c2=s->v[1],c3=s->v[2],rt=s->v[3],rb=s->v[4],rm=s->v[5],rs=s->v[6];int a=nx++,w=nx++,d=nx++,S=nx++,ee=nx++,f=nx++;
-   double t=(rt!=250e3||rb!=250e3)?bend(1.05,K(K_Treble)):aud(K(K_Treble)),b=bassPot(K(K_Bass)),m=s->fix?0:bend(1.27,K(K_Mid));
+   double t=(rt!=250e3||rb!=250e3)?bend(1.05,std::pow(K(K_Treble),s->pt)):aud(K(K_Treble)),b=lawf(s->pb,K(K_Bass)),m=s->fix?0:bend(1.27,std::pow(K(K_Mid),s->pm));
    C(cur,a,c1);R(cur,S,rs);R(a,w,rt*(1-t));R(w,d,rt*t);C(S,d,c2);R(d,ee,rb*b);if(s->fix){C(S,ee,c3);R(ee,0,rm);}else{R(ee,f,rm*(1-m));R(f,0,rm*m);C(S,f,c3);}cur=w;if(s->cc>0){int x=nx++;C(cur,x,s->cc);cur=x;}els(l,cnt,true,false);}
   else els(l,cnt,false,false);
   if(s&&s->kind==2){int T=nx++,B=nx++;double t=K(K_Tone);C(top?top:1,T,500e-12);R(T,cur,1e6*(1-t));R(cur,B,1e6*t);C(B,0,4.7e-9);}}
@@ -41,7 +43,9 @@ struct Build{
   const El M[2]={{0,0,22e-9,0},{5,K_Master,1e6,0,w.ml}},N[2]={{0,0,22e-9,0},{2,0,1e6,0}};net(iv(pMaster)?M:N,2,(at<0&&st.kind==1)?&st:nullptr);R(cur,2,1);R(2,0,1e6);put();c[1]=ns;c[55]=v[pNN]>.5f?trained(v):0;return true;}
  // the learned correction fits one circuit, see trained() in parts.js
  static bool like(const float*v,const int*T,const int*N,int n){auto q=[&](int i){return int(v[i]+.5f);};for(int i=0;i<8;i++){if(q(pTube+i)!=(i<n?T[i]:0))return false;if(i&&i<n&&q(pNet+i-1)!=N[i-1])return false;if(i<n&&q(pVal+i)>1)return false;}return true;}
- static int trained(const float*v){auto q=[&](int i){return int(v[i]+.5f);};const StackP&st=STACKP[q(pStack)];if(like(v,JVT,JVN,4)&&q(pFollow)&&!q(pPos)&&st.kind==1&&q(pHf)==0&&q(pVb)==360)return 1;return like(v,PVT,PVN,7)&&!q(pFollow)&&q(pPos)==6&&q(pStack)==P5150&&q(pHf)==80&&q(pVb)==390?2:0;}
+ static int trained(const float*v){auto q=[&](int i){return int(v[i]+.5f);};const StackP&st=STACKP[q(pStack)];const bool tone=q(pFollow)&&!q(pPos)&&st.kind==1;const int hf=q(pHf),vb=q(pVb);
+  if(tone&&hf==0&&vb==360&&like(v,JVT,JVN,4))return 1;if(tone&&hf==1090&&vb==340&&like(v,RVT,RVN,4))return 3;
+  return like(v,PVT,PVN,7)&&!q(pFollow)&&q(pPos)==6&&q(pStack)==P5150&&hf==80&&vb==390?2:0;}
  // which knobs do anything in this build, in panel order
  int knobs(const float*vals,int*o){v=vals;resolve();bool u[NK]={};const StackP&st=STACKP[iv(pStack)];const PowP&w=POWP[iv(pPower)];int bo=iv(pBoost);
   if(bo){u[K_Boost_level]=true;if(BTYPE[bo]==1||BTYPE[bo]==4)u[K_Boost_drive]=u[K_Boost_tone]=true;}

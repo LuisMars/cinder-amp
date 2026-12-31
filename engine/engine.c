@@ -18,6 +18,7 @@ void*memcpy(void*d,const void*s,unsigned long n){char*a=d;const char*b=s;while(n
 #endif
 #include "jvm_net.h"
 #include "p65_net.h"
+#include "rect_net.h"
 typedef union{double d;unsigned long long u;}DU;
 static inline double ex(double x){if(x<-700)return 0;if(x>700)x=700;double k=__builtin_floor(x*1.4426950408889634+.5);
  double r=x-k*0.6931471805599453;double p=1+r*(1+r*(.5+r*(1./6+r*(1./24+r*(1./120+r*(1./720+r*(1./5040+r*(1./40320+r/362880))))))));
@@ -182,27 +183,49 @@ static double fine(double v){static Stage S0[MAXS];static double B[MAXS+1][NC+3]
 #define NI 8
 // Every bend it makes creates harmonics, so it runs R times per sample with its look-back stretched R times. That is the
 // same filter with its images moved up out of the way, and it needs no other weights.
-static int nnp,nnR,nnw,nnc,nnd,nnq;static float nh[16<<NL][NH]; // one ring per layer, 16<<l long
+static int nnf;static float nrest;// nnf: fill every ring with this one sample, so the network starts at rest instead of clicking
+static int nnp,nnR,nnw,nnc,nnd,nnq;static float nh[16<<NL][NH],nh16[16<<NL][16]; // one ring per layer, 16<<l long
 #define RING(l,i) nh[(16<<(l))+(((i))&((16<<(l))-1))]
 static double ne0,ne1,ne_,nx_,nz[MAXS],nacc[MAXS],nq[64];
+// One per amp: weights, valves it expects, what it listens to (guitar plus valves), where its volts go in (-1: after the last valve),
+// how often it runs in units of 48 kHz at up to 4x quality, and the usual voltage at each valve
+static const struct{const float*w;int ns,ni,at,rate;float sc[7];}AMPN[]={{0,0,0,0,0,{0}},{NNW,5,6,-1,4,{1/1.4f,1/21.f,1/28.f,1/63.f,1/45.5f}},{NNW2,7,7,6,2,SC2},{NNW3,5,6,-1,2,SC3}};
+#define NAMPN 3
 // Four lanes at a time. The running sums stay in registers, so each weight is read once and nothing is written back until the end of a layer
 typedef float V4 __attribute__((vector_size(16)));typedef int I4 __attribute__((vector_size(16)));
 static inline V4 ld(const float*p){V4 v;__builtin_memcpy(&v,p,16);return v;}
 static inline void sto(float*p,V4 v){__builtin_memcpy(p,&v,16);}
 static inline V4 sp(float x){V4 v={x,x,x,x};return v;}
 static inline V4 vth(V4 x){const V4 h=sp(4.97f);I4 a=x>h,b=x<-h;x=(V4)(((I4)x&~a&~b)|((I4)h&a)|((I4)(-h)&b));const V4 q=x*x;return x*(135135+q*(17325+q*(378+q)))/(135135+q*(62370+q*(3150+q*28)));}
-static float nnrun(const float*c){const float*w=nnon==2?NNW2:NNW;V4 h0,h1,h2,k0=sp(0),k1=k0,k2=k0;
+static float nnrun(const float*c){const float*w=AMPN[nnon].w;V4 h0,h1,h2,k0=sp(0),k1=k0,k2=k0;
 #define D3(a0,a1,a2,in,n,bias) {for(int b=0;b<(n);b++,w+=NH){const V4 q=sp((in)[b]);a0+=q*ld(w);a1+=q*ld(w+4);a2+=q*ld(w+8);}if(bias){a0+=ld(w);a1+=ld(w+4);a2+=ld(w+8);w+=NH;}}
  h0=h1=h2=sp(0);D3(h0,h1,h2,c,nni,1)
- for(int l=0;l<NL;l++){int d=nnR<<l;float*H=RING(l,nnp);sto(H,h0);sto(H+4,h1);sto(H+8,h2);const float*x[3]={RING(l,nnp-2*d),RING(l,nnp-d),H};
+ for(int l=0;l<NL;l++){int d=nnR<<l;float*H=RING(l,nnp);sto(H,h0);sto(H+4,h1);sto(H+8,h2);if(nnf)for(int i=1;i<(16<<l);i++)memcpy(RING(l,nnp+i),H,sizeof(float)*NH);const float*x[3]={RING(l,nnp-2*d),RING(l,nnp-d),H};
   V4 g0=sp(0),g1=g0,g2=g0,g3=g0,g4=g0,g5=g0;
 #define G6(f) {const V4 q=sp(f);g0+=q*ld(w);g1+=q*ld(w+4);g2+=q*ld(w+8);g3+=q*ld(w+12);g4+=q*ld(w+16);g5+=q*ld(w+20);w+=2*NH;}
   for(int j=0;j<3;j++)for(int b=0;b<NH;b++)G6(x[j][b])
   g0+=ld(w);g1+=ld(w+4);g2+=ld(w+8);g3+=ld(w+12);g4+=ld(w+16);g5+=ld(w+20);w+=2*NH;for(int b=0;b<nni;b++)G6(c[b])
   float z[NH];sto(z,vth(g0)*(.5f+.5f*vth(.5f*g3)));sto(z+4,vth(g1)*(.5f+.5f*vth(.5f*g4)));sto(z+8,vth(g2)*(.5f+.5f*vth(.5f*g5)));D3(h0,h1,h2,z,NH,1) D3(k0,k1,k2,z,NH,0)}
  float S_[NH],p[NH];sto(S_,vth(k0));sto(S_+4,vth(k1));sto(S_+8,vth(k2));V4 p0=sp(0),p1=p0,p2=p0;D3(p0,p1,p2,S_,NH,1) p0=vth(p0);p1=vth(p1);p2=vth(p2);p0=p0*ld(w)+p1*ld(w+4)+p2*ld(w+8);nnp++;return w[NH]+p0[0]+p0[1]+p0[2]+p0[3];}
-static void nnstep(double x){static const float sc[2][7]={{1/1.4f,1/21.f,1/28.f,1/63.f,1/45.5f},SC2};nx_+=x;for(int k=0;k<nni-1;k++)nacc[k]+=S[k].cf?S[k].k:S[k].p;
- if(++nnc>=nnw){float c[NI];c[0]=(float)(nx_/nnw*(8/4.36));nx_=0;for(int k=0;k<nni-1;k++){c[1+k]=(float)(nacc[k]/nnw-nz[k])*sc[nnon-1][k];nacc[k]=0;}nnc=0;ne0=ne1;ne1=30*nnrun(c);}
+// The same shape with 16 channels, for the networks trained from 2.3 on
+static float nnrun16(const float*c){const float*w=AMPN[nnon].w;V4 h[4],k[4]={sp(0),sp(0),sp(0),sp(0)};
+#define D4(a,in,n,bias) {V4 r0=a[0],r1=a[1],r2=a[2],r3=a[3];for(int b=0;b<(n);b++,w+=16){const V4 q=sp((in)[b]);r0+=q*ld(w);r1+=q*ld(w+4);r2+=q*ld(w+8);r3+=q*ld(w+12);}if(bias){r0+=ld(w);r1+=ld(w+4);r2+=ld(w+8);r3+=ld(w+12);w+=16;}a[0]=r0;a[1]=r1;a[2]=r2;a[3]=r3;}
+ for(int i=0;i<4;i++)h[i]=sp(0);D4(h,c,nni,1)
+ for(int l=0;l<NL;l++){int d=nnR<<l;
+#define R16(i) nh16[(16<<l)+((i)&((16<<l)-1))]
+  float*H=R16(nnp);for(int i=0;i<4;i++)sto(H+4*i,h[i]);if(nnf)for(int i=1;i<(16<<l);i++)memcpy(R16(nnp+i),H,sizeof(float)*16);const float*x[3]={R16(nnp-2*d),R16(nnp-d),H};float z[16];V4 g[2][4];
+  // the two halves one after the other: eight running sums at once would not fit in the registers
+  for(int o=0;o<2;o++){V4 r0=sp(0),r1=r0,r2=r0,r3=r0;const float*v=w+16*o;
+#define G4(f) {const V4 q=sp(f);r0+=q*ld(v);r1+=q*ld(v+4);r2+=q*ld(v+8);r3+=q*ld(v+12);v+=32;}
+   for(int j=0;j<3;j++)for(int b=0;b<16;b++)G4(x[j][b])
+   r0+=ld(v);r1+=ld(v+4);r2+=ld(v+8);r3+=ld(v+12);v+=32;for(int b=0;b<nni;b++)G4(c[b])
+   g[o][0]=r0;g[o][1]=r1;g[o][2]=r2;g[o][3]=r3;}
+  w+=32*(49+nni);for(int i=0;i<4;i++)sto(z+4*i,vth(g[0][i])*(.5f+.5f*vth(.5f*g[1][i])));
+  D4(h,z,16,1) D4(k,z,16,0)}
+ float S_[16];V4 p[4];for(int i=0;i<4;i++){sto(S_+4*i,vth(k[i]));p[i]=sp(0);}D4(p,S_,16,1) V4 y=sp(0);for(int i=0;i<4;i++)y+=vth(p[i])*ld(w+4*i);nnp++;return w[16]+y[0]+y[1]+y[2]+y[3];}
+static float nnout(const float*c){return 30*(nnon>2?nnrun16(c):nnrun(c));}
+static void nnstep(double x){const float*sc=AMPN[nnon].sc;nx_+=x;for(int k=0;k<nni-1;k++)nacc[k]+=S[k].cf?S[k].k:S[k].p;
+ if(++nnc>=nnw){float c[NI];c[0]=(float)(nx_/nnw*(8/4.36));nx_=0;for(int k=0;k<nni-1;k++){c[1+k]=(float)(nacc[k]/nnw-nz[k])*sc[k];nacc[k]=0;}nnc=0;ne0=ne1;ne1=nnout(c)-nrest;}
  nq[nnq&63]=ne0+(ne1-ne0)*(nnc+1)/nnw;ne_=nq[(nnq-nnd)&63];nnq++;}
 static double chain(double v,double dt){for(int j=0;j<ns;j++)v=step(j,v,dt);Net*o=W+ns;double y=o->M[0][0]*v+nethist(o,0);netcommit(o,v,0);return y;}
 static void nets(double dt,int keep,int l){level(l);const double*c=cfgbuf()+64;for(int i=0;i<=ns;i++){if(i<ns)c+=7;int n=(int)*c++;double v[NC],u[NC],s[4];if(keep){memcpy(v,W[i].v,sizeof v);memcpy(u,W[i].u,sizeof u);s[0]=W[i].ig;s[1]=W[i].gd;s[2]=W[i].vg;}
@@ -224,7 +247,7 @@ EXPORT(init) int init(double fs){const double*c=cfgbuf();OS=(int)c[0];ns=(int)c[
 
  int L=TAPS*OS;double sum=0;for(int i=0;i<L;i++){double x=(i-(L-1)/2.)/OS,h=(fabs(x)<1e-9?1:sn(3.141592653589793*.94*x)/(3.141592653589793*.94*x)),u=6.283185307179586*(i+.5)/L;
   h*=.35875-.48829*cs(u)+.14128*cs(2*u)-.01168*cs(3*u);kn[i]=h;sum+=h;}
- for(int i=0;i<L;i++)kn[i]/=sum;{double a=pw==3?1./6:1./12;for(int i=0;i<L;i++)kd[i]=kn[i]*(1+2*a)-a*((i?kn[i-1]:0)+(i<L-1?kn[i+1]:0));}memset(ub,0,sizeof ub);{for(int k=0;k<ns;k++)nz[k]=S[k].cf?S[k].k:S[k].p;memset(nh,0,sizeof nh);nnp=nnc=nnq=0;nx_=0;memset(nacc,0,sizeof nacc);memset(nq,0,sizeof nq);memset(&WC,0,sizeof WC);ne0=ne1=ne_=0;nnon=(int)c[55];if((nnon==1&&ns!=5)||(nnon==2&&ns!=7)||nnon>2)nnon=0;nni=nnon==2?7:6;nnj=nnon==2?6:ns;memset(nadd,0,sizeof nadd);{double t=fs*OS;int r=(int)(c[56]>0?c[56]:nnon==2&&OS<8?2:4);nnw=(int)(t/(48000.*r)+.5);if(nnw<1)nnw=1;nnR=(int)(t/nnw/48000+.5);if(nnR<1)nnR=1;if(nnR>4)nnR=4;double full=t/48000;nnd=(int)(1.5*(full-nnw)+.5);if(nnd>60)nnd=60;}}memset(db,0,sizeof db);ui=di_=0;return ns;}
+ for(int i=0;i<L;i++)kn[i]/=sum;{double a=pw==3?1./6:1./12;for(int i=0;i<L;i++)kd[i]=kn[i]*(1+2*a)-a*((i?kn[i-1]:0)+(i<L-1?kn[i+1]:0));}memset(ub,0,sizeof ub);{for(int k=0;k<ns;k++)nz[k]=S[k].cf?S[k].k:S[k].p;memset(nh,0,sizeof nh);memset(nh16,0,sizeof nh16);nnp=nnc=nnq=0;nx_=0;memset(nacc,0,sizeof nacc);memset(nq,0,sizeof nq);memset(&WC,0,sizeof WC);ne0=ne1=ne_=0;nnon=(int)c[55];if(nnon<0||nnon>NAMPN||ns!=AMPN[nnon].ns)nnon=0;nni=AMPN[nnon].ni;nnj=AMPN[nnon].at<0?ns:AMPN[nnon].at;memset(nadd,0,sizeof nadd);{double t=fs*OS;int r=(int)(c[56]>0?c[56]:OS<8&&nnon?AMPN[nnon].rate:4);nnw=(int)(t/(48000.*r)+.5);if(nnw<1)nnw=1;nnR=(int)(t/nnw/48000+.5);if(nnR<1)nnR=1;if(nnR>4)nnR=4;double full=t/48000;nnd=(int)(1.5*(full-nnw)+.5);if(nnd>60)nnd=60;}if(nnon){float z[NI]={0};nnf=1;nrest=0;nrest=nnout(z);nnf=0;if(AMPN[nnon].at>=0){ne0=ne1=ne_=nrest;for(int k=0;k<64;k++)nq[k]=nrest;nrest=0;}}}memset(db,0,sizeof db);ui=di_=0;return ns;}
 EXPORT(update) void update(void){nets(DT/4,1,1);nets(DT/8,1,2);nets(DT,1,0);filters(1/DT);}
 // ---- pedal in front. 1: overdrive with a diode pair in the op-amp feedback loop (4.7k, 47 nF, 51k + 500k, 51 pF, then 1k / 220 nF and an active tone control)
 
@@ -242,7 +265,7 @@ static inline double boost(double x){if(!bt)return x;double*z=Q.s;
  w=sfilt(w,z+2,220*1e-9*(1000+Rh),220*1e-9*Rh);w=sfilt(w,z+3,220*1e-9*Rlo,220*1e-9*(Rlo+1000));return w*bl;}
 static double pfine(double v){double V0=X.V;static __typeof__(X) Y;Y=X;double y=power(v,DT),J=fabs(X.V-V0),o;if(J<25){double B1=py_/6+y/3;o=b2_+.5*(py_+y)-B1;b2_=B1;py_=y;pv_=v;return o;}
  X=Y;int m=J<120?4:8;for(int i=0;i<11;i++)X.s[i]=X.u[i]+(X.s[i]-X.u[i])/m;double a=0,B1=0,q=py_;for(int i=1;i<=m;i++){y=power(pv_+(v-pv_)*i/m,DT/m);a+=.5*(q+y);B1+=(i-1)*.5*(q+y)+q/6+y/3;q=y;}for(int i=0;i<11;i++)X.s[i]=X.u[i]+(X.s[i]-X.u[i])*m;py_=y;pv_=v;a/=m;B1/=m*m;o=b2_+a-B1;b2_=B1;return o;}
-static inline double core(double v){if(nnon==2)nadd[nnj]=corr(ne_);double w=fine(boost(v))-c0;if(nnon==1)w+=corr(ne_);int i=0;for(;i<nf0;i++)w=qf(F+i,w);
+static inline double core(double v){if(nnon&&nnj<ns)nadd[nnj]=corr(ne_);double w=fine(boost(v))-c0;if(nnon&&nnj==ns)w+=corr(ne_);int i=0;for(;i<nf0;i++)w=qf(F+i,w);
  if(pw==3)w=pfine(w);else if(pw){double a=w*clip+asym;w=pw==2?a/sqrt(sqrt(1+a*a*a*a)):th(a);}else w*=clip;for(;i<nf1;i++)w=qf(F+i,w);return w*og;}
 // probe>=0 writes that stage's plate voltage instead (CF: cathode)
 EXPORT(process) void process(float*x,int n,int probe){int L=TAPS*OS;
